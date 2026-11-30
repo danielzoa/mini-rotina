@@ -1,76 +1,88 @@
 # Mini Rotina
 
-Mini Rotina e um app infantil de rotina com timers, alarmes, reforço positivo e visual amigavel.
+**Small daily routines, clear timers, and gentle encouragement for children.**
 
-O projeto foi criado para ser simples, leve e facil de manter, sem backend, sem login e sem dependencias desnecessarias.
+Created by [Daniel Dornelles Avramidis](https://github.com/danielzoa), an independent developer from Brazil.
 
-![Icone do Mini Rotina](windows/TimerInfantilWindows/Assets/MiniRotinaIconGrande.png)
+[Platforms](#platforms-and-current-features) · [Run locally](#run-locally) · [Contributing](CONTRIBUTING.md) · [Português](#em-português)
 
-## Plataformas
+<img src="windows/TimerInfantilWindows/Assets/MiniRotinaIconGrande.png" alt="Mini Rotina application icon" width="180">
 
-- Windows nativo com C# + WPF
-- Android nativo com Java + XML
+## Why this project exists
 
-## Funcionalidades
+Mini Rotina helps children move through everyday activities with simple visual cues and positive feedback. Free play receives a friendly completion message without a performance reward.
 
-- Tela inicial com botoes grandes para atividades infantis.
-- Timer com pausa e botao para iniciar.
-- Relogio na tela inicial.
-- Configuração de horarios por tarefa.
-- Alarme que abre a tarefa no horario configurado.
-- Alarme tocando por ate 2 minutos quando uma tarefa agendada dispara.
-- 4 modelos de alarme gerados por codigo, sem arquivos de audio com copyright.
-- Sistema leve de estrelas com persistencia local.
-- Temas rosa e azul.
-- Tarefa especial de Brincadeira livre sem cobranca de performance.
-- Tarefa Jogos online.
+The repository contains two native implementations. Features differ by platform; the Windows and Android versions should be evaluated separately.
 
-## Atividades
+## Platforms and current features
 
-- Escovar os dentes
-- Ir para escola
-- Arrumar quarto
-- Dever de casa
-- Leitura
-- Dormir
-- Brincadeira livre
-- Jogos online
+| Area | Windows | Android |
+|---|---|---|
+| Technology | C#, WPF, .NET 10 | Java, XML layouts |
+| Activity countdown | Start and pause controls | Countdown with pause and resume |
+| Positive feedback | Local star rewards | Local star rewards for routine completion |
+| Free play | Dedicated activity | Dedicated activity without a star reward |
+| Scheduling and themes | Documented in the Windows implementation | Not part of the current Android activity flow |
+| Persistence | Local application data | SharedPreferences |
+| Main entry point | `windows/TimerInfantilWindows/MainWindow.xaml.cs` | `app/src/main/java/br/com/timerinfantil/activities/MainActivity.java` |
 
-## Tecnologias
+The app is designed without a backend or account system. The Android timer currently stops when its activity is destroyed; background continuity should not be assumed.
+
+## Activities
+
+The Android home screen includes brushing teeth, school, tidying the room, homework, reading, bedtime, and free play. The Windows version also documents an online-games activity.
+
+## Run locally
+
+```bash
+git clone https://github.com/danielzoa/mini-rotina.git
+cd mini-rotina
+```
 
 ### Windows
 
-- C#
-- WPF
-- .NET 10
-- Persistencia local em arquivos no AppData
-- Sons gerados por codigo com bipes simples do Windows
+Use Windows with a .NET SDK that supports `net10.0-windows`.
+
+```powershell
+dotnet run --project windows/TimerInfantilWindows/TimerInfantilWindows.csproj
+```
+
+Create a single-file, framework-dependent build:
+
+```powershell
+dotnet publish windows/TimerInfantilWindows/TimerInfantilWindows.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o Executavel
+```
+
+This build still requires the matching .NET Desktop Runtime on the target computer.
 
 ### Android
 
-- Java
-- XML Layouts
-- CountDownTimer
-- SharedPreferences
+Open the repository root in Android Studio, sync Gradle, and run the `app` module on an emulator or device. This repository does not currently include a Gradle wrapper.
 
-## Como rodar no Windows
+## Repository map
 
-Com o .NET SDK instalado:
+| Path | Purpose |
+|---|---|
+| `app/src/main/java/br/com/timerinfantil/activities/` | Android home screen and countdown |
+| `app/src/main/res/` | Android layouts, strings, and visual resources |
+| `windows/TimerInfantilWindows/` | WPF application |
+| `AGENTS.md` | Existing product and development guidance |
+| `CONTRIBUTING.md` | Contribution process and manual checks |
 
-```powershell
-dotnet run --project windows\TimerInfantilWindows\TimerInfantilWindows.csproj
-```
+## Development priorities
 
-Para gerar o executavel:
+- Capture real screenshots for both platforms; the image above is an icon.
+- Document tested devices and Windows builds.
+- Check Android timer behavior during rotation and backgrounding.
+- Improve screen-reader labels, contrast, and touch targets through testing.
+- Choose a project license with the author's approval.
 
-```powershell
-dotnet publish windows\TimerInfantilWindows\TimerInfantilWindows.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o Executavel
-```
+## License
 
-## Como abrir no Android Studio
+No project license file is currently included. Public availability of the repository does not itself grant an open-source license.
 
-Abra a pasta raiz do projeto no Android Studio e execute o modulo `app`.
+## Em português
 
-## Objetivo do produto
+Mini Rotina ajuda crianças a seguir pequenas rotinas com timers, alarmes e reforço positivo. A proposta é oferecer previsibilidade com uma interface simples, preservando a brincadeira livre sem cobrança de desempenho.
 
-Ajudar crianças a seguirem pequenas rotinas com leveza, previsibilidade e reforco positivo, sem transformar rotina infantil em pressao ou competicao.
+Há versões nativas para Windows e Android, com recursos diferentes. A tabela acima distingue o que existe em cada uma; as instruções mostram como abrir e executar o projeto.
