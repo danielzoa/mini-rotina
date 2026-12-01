@@ -5,7 +5,14 @@
     android:background="@color/background_soft"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="@dimen/screen_padding">
+    android:padding="24dp">
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Mini Rotina ✦" android:textColor="@color/royal" android:textSize="23sp" android:textStyle="bold" />
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:layout_marginTop="38dp" android:text="🐲"
+        android:contentDescription="Dragãozinho acompanha a atividade" android:textSize="80sp" />
 
     <TextView
         android:id="@+id/textTimerActivityName"
@@ -20,10 +27,10 @@
         android:id="@+id/textTimerTime"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="36dp"
+        android:layout_marginTop="24dp"
         android:gravity="center"
         android:textColor="@color/text_primary"
-        android:textSize="64sp"
+        android:textSize="72sp"
         android:textStyle="bold" />
 
     <ProgressBar

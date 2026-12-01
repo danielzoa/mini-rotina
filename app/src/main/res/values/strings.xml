@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Timer Infantil</string>
+    <string name="app_name">Mini Rotina</string>
     <string name="home_subtitle">Escolha uma atividade para começar.</string>
     <string name="activity_default">Atividade</string>
 

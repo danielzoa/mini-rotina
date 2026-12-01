@@ -1,87 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/background_soft"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="@dimen/screen_padding">
-
-        <TextView
-            android:id="@+id/textAppTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textColor="@color/text_primary"
-            android:textSize="32sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/textAppSubtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/home_subtitle"
-            android:textColor="@color/text_secondary"
-            android:textSize="20sp" />
-
-        <TextView
-            android:id="@+id/textStars"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_reward_badge"
-            android:padding="14dp"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/buttonBrushTeeth"
-            style="@style/ActivityButton"
-            android:layout_marginTop="20dp"
-            android:backgroundTint="@color/activity_mint"
-            android:text="@string/activity_brush_teeth" />
-
-        <Button
-            android:id="@+id/buttonSchool"
-            style="@style/ActivityButton"
-            android:backgroundTint="@color/activity_blue"
-            android:text="@string/activity_school" />
-
-        <Button
-            android:id="@+id/buttonCleanRoom"
-            style="@style/ActivityButton"
-            android:backgroundTint="@color/activity_yellow"
-            android:text="@string/activity_clean_room" />
-
-        <Button
-            android:id="@+id/buttonHomework"
-            style="@style/ActivityButton"
-            android:backgroundTint="@color/activity_lilac"
-            android:text="@string/activity_homework" />
-
-        <Button
-            android:id="@+id/buttonReading"
-            style="@style/ActivityButton"
-            android:backgroundTint="@color/activity_green"
-            android:text="@string/activity_reading" />
-
-        <Button
-            android:id="@+id/buttonSleep"
-            style="@style/ActivityButton"
-            android:backgroundTint="@color/activity_night"
-            android:text="@string/activity_sleep" />
-
-        <Button
-            android:id="@+id/buttonFreePlay"
-            style="@style/ActivityButton"
-            android:backgroundTint="@color/activity_pink"
-            android:text="@string/activity_free_play" />
-
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/background_soft" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Mini Rotina ✦" android:textColor="@color/royal"
+            android:textStyle="bold" android:textSize="25sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="22dp" android:text="Olá, pequeno aventureiro!"
+            android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="30sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="5dp" android:text="Uma coisinha de cada vez. Você consegue!"
+            android:textColor="@color/text_secondary" android:textSize="17sp" />
+        <TextView android:id="@+id/textMascot" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:padding="12dp" android:text="🥚"
+            android:contentDescription="Pingo, amigo da rotina" android:textSize="76sp" />
+        <TextView android:id="@+id/textMascotName" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:textColor="@color/text_primary" android:textStyle="bold"
+            android:textSize="20sp" android:layout_marginBottom="12dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_feature_card">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="IDEIA PARA SUA PRÓXIMA AVENTURA" android:textSize="14sp"
+                android:textStyle="bold" android:textColor="@color/white" />
+            <TextView android:id="@+id/textNextAdventure" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:text="🪥  Escovar os dentes"
+                android:textColor="@color/white" android:textSize="26sp" android:textStyle="bold" />
+            <Button android:id="@+id/buttonBrushTeeth" android:layout_width="match_parent"
+                android:layout_height="60dp" android:layout_marginTop="20dp"
+                android:text="Começar" android:textAllCaps="false" android:textSize="20sp"
+                android:textStyle="bold" android:textColor="@color/text_primary"
+                android:backgroundTint="@color/activity_yellow" />
+        </LinearLayout>
+        <TextView android:id="@+id/textStars" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:background="@drawable/bg_reward_badge" android:padding="14dp"
+            android:textColor="@color/text_primary" android:textSize="18sp" />
+        <TextView android:id="@+id/textLevel" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/text_primary" android:textStyle="bold" android:textSize="17sp" android:layout_marginTop="10dp" />
+        <ProgressBar android:id="@+id/levelProgress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="16dp" android:max="50"
+            android:progressTint="@color/royal" android:progressBackgroundTint="@color/progress_background" />
+        <Button android:id="@+id/buttonAchievements" style="@style/ActivityButton"
+            android:backgroundTint="@color/activity_lilac" android:text="🏅  Minhas conquistas" />
+        <TextView android:id="@+id/textMission" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:textColor="@color/text_primary" android:textSize="17sp" android:textStyle="bold" />
+        <ProgressBar android:id="@+id/missionProgress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="16dp" android:max="3"
+            android:progressTint="@color/royal" android:progressBackgroundTint="@color/progress_background" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="Mais aventuras"
+            android:textColor="@color/text_primary" android:textSize="23sp" android:textStyle="bold" />
+        <Button android:id="@+id/buttonTeethList" style="@style/ActivityButton" android:backgroundTint="@color/activity_mint" android:text="🪥  Escovar os dentes" />
+        <Button android:id="@+id/buttonSchool" style="@style/ActivityButton" android:backgroundTint="@color/activity_blue" android:text="🎒  Ir para escola" />
+        <Button android:id="@+id/buttonCleanRoom" style="@style/ActivityButton" android:backgroundTint="@color/activity_yellow" android:text="🏠  Arrumar quarto" />
+        <Button android:id="@+id/buttonHomework" style="@style/ActivityButton" android:backgroundTint="@color/activity_lilac" android:text="✏️  Dever de casa" />
+        <Button android:id="@+id/buttonReading" style="@style/ActivityButton" android:backgroundTint="@color/activity_green" android:text="📚  Leitura" />
+        <Button android:id="@+id/buttonSleep" style="@style/ActivityButton" android:backgroundTint="@color/activity_night" android:text="🌙  Dormir" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="22dp" android:text="Hora de brincar"
+            android:textColor="@color/text_primary" android:textSize="23sp" android:textStyle="bold" />
+        <Button android:id="@+id/buttonFreePlay" style="@style/ActivityButton" android:backgroundTint="@color/activity_pink" android:text="⭐  Brincadeira livre" />
     </LinearLayout>
 </ScrollView>
