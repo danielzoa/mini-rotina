@@ -7,6 +7,9 @@ import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import java.util.UUID;
+import br.com.timerinfantil.rewards.ProgressStore;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
@@ -28,6 +31,9 @@ public class TimerActivity extends Activity {
     private boolean isPaused;
     private boolean isFreePlay;
     private boolean rewardSaved;
+    private String sessionId;
+    private long deadline;
+    private boolean completed;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,8 +43,34 @@ public class TimerActivity extends Activity {
         bindViews();
         readActivityData();
         setupButtons();
+        sessionId = savedInstanceState == null ? UUID.randomUUID().toString() : savedInstanceState.getString("session");
+        if (sessionId == null) sessionId = UUID.randomUUID().toString();
+        if (savedInstanceState != null) {
+            isPaused = savedInstanceState.getBoolean("paused");
+            completed = savedInstanceState.getBoolean("completed");
+            rewardSaved = savedInstanceState.getBoolean("rewardSaved");
+            remainingMillis = savedInstanceState.getLong("remaining", totalMillis);
+            if (!isPaused && !completed) remainingMillis = Math.max(0L, Math.min(totalMillis,
+                savedInstanceState.getLong("deadline") - SystemClock.elapsedRealtime()));
+        }
         updateScreen();
-        startTimer();
+        if (completed) showCompletion();
+        else if (remainingMillis == 0) finishActivityTimer();
+        else if (isPaused) {
+            pauseButton.setText("Continuar");
+            feedbackText.setText(R.string.feedback_pause);
+        } else startTimer();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString("session", sessionId);
+        out.putBoolean("paused", isPaused);
+        out.putBoolean("completed", completed);
+        out.putBoolean("rewardSaved", rewardSaved);
+        out.putLong("remaining", remainingMillis);
+        out.putLong("deadline", deadline);
     }
 
     @Override
@@ -94,6 +126,7 @@ public class TimerActivity extends Activity {
         pauseButton.setText("Pausar");
         feedbackText.setText(R.string.timer_feedback_start);
 
+        deadline = SystemClock.elapsedRealtime() + remainingMillis;
         countDownTimer = new CountDownTimer(remainingMillis, 1000) {
             @Override
             public void onTick(long millisUntilFinished) {
@@ -118,7 +151,9 @@ public class TimerActivity extends Activity {
         if (isPaused) {
             startTimer();
         } else {
+            remainingMillis = Math.max(0L, deadline - SystemClock.elapsedRealtime());
             stopTimer();
+            if (remainingMillis == 0) { updateScreen(); finishActivityTimer(); return; }
             isPaused = true;
             pauseButton.setText("Continuar");
             feedbackText.setText(R.string.feedback_pause);
@@ -133,7 +168,7 @@ public class TimerActivity extends Activity {
     }
 
     private void updateScreen() {
-        int seconds = (int) (remainingMillis / 1000);
+        int seconds = (int) ((remainingMillis + 999L) / 1000L);
         int minutes = seconds / 60;
         int secondsOnly = seconds % 60;
 
@@ -149,16 +184,18 @@ public class TimerActivity extends Activity {
 
     // Brincadeira livre recebe feedback leve, sem cobranca nem competicao.
     private void finishActivityTimer() {
+        if (completed) return;
+        completed = true;
         stopTimer();
-        pauseButton.setEnabled(false);
+        if (!isFreePlay) saveRewardStar();
+        showCompletion();
         playSoftAlarm();
+    }
 
-        if (isFreePlay) {
-            feedbackText.setText(R.string.feedback_free_play);
-        } else {
-            feedbackText.setText(R.string.feedback_done);
-            saveRewardStar();
-        }
+    private void showCompletion() {
+        pauseButton.setEnabled(false);
+        feedbackText.setText(isFreePlay ? getString(R.string.feedback_free_play) :
+                getString(R.string.feedback_done) + "\n+1 ⭐  +10 XP");
     }
 
     // Volume baixo sinaliza o fim do timer sem assustar a crianca.
@@ -180,11 +217,7 @@ public class TimerActivity extends Activity {
             return;
         }
 
-        int stars = getSharedPreferences("rewards", MODE_PRIVATE).getInt("stars", 0);
-        getSharedPreferences("rewards", MODE_PRIVATE)
-                .edit()
-                .putInt("stars", stars + 1)
-                .apply();
+        new ProgressStore(this).complete(sessionId, activityNameText.getText().toString());
         rewardSaved = true;
     }
 }
