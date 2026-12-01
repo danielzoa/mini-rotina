@@ -56,6 +56,8 @@ public class SmokeInstrumentation extends Instrumentation {
 
     private void screenshot(String name) throws java.io.IOException {
         waitForIdleSync();
+        // Activity/dialog exit animations can outlive the main queue being idle.
+        SystemClock.sleep(1000);
         android.graphics.Bitmap bitmap = getUiAutomation().takeScreenshot();
         if (bitmap == null) throw new java.io.IOException("Screenshot unavailable");
         java.io.File output = new java.io.File(getTargetContext().getExternalCacheDir(), name + ".png");
