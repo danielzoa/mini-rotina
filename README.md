@@ -1,5 +1,56 @@
 # Mini Rotina
 
+**Pequenas aventuras do dia. · Little everyday adventures.**
+
+![Mini Rotina — pequenas aventuras do dia com Pingo](docs/marketing/images/mini-rotina-propaganda-referencias.png)
+
+*Conceito visual da evolução do produto. As telas ilustradas incluem recursos em desenvolvimento.*
+
+Uma escova de dentes, um livro, um quarto para organizar. O Mini Rotina transforma pequenas atividades em uma experiência visual, com tempo claro, incentivo gentil e espaço para brincar.
+
+A criança encontra um próximo passo. A família acompanha uma proposta de rotina mais clara e acolhedora. Pingo, o companheiro de aventuras, dá personalidade à evolução do projeto.
+
+[Conheça a oportunidade](docs/marketing/OPORTUNIDADE.md) · [Veja o código Android](app/src/main/) · [Contribua](CONTRIBUTING.md)
+
+## Acompanhe a evolução
+
+O projeto tem versões nativas para Android e Windows. A próxima fase concentra o desenvolvimento da experiência Android, com rotinas personalizáveis e uma área dedicada aos responsáveis.
+
+| Entrega | Situação em 01/12/2026 |
+|---|---|
+| Atividades, timer, pausa e estrelas locais | Presentes na base Android |
+| Redesenho visual | [PR #1 em revisão](https://github.com/danielzoa/mini-rotina/pull/1) |
+| Pingo evolutivo, XP, níveis e conquistas | [Prévia 2.0 no PR #2](https://github.com/danielzoa/mini-rotina/pull/2) |
+| Escolha entre português e inglês | Implementação local em validação |
+| Rotinas editáveis e área dos responsáveis | Próximo marco de produto |
+| Pingo ilustrado e timer circular | Direção visual planejada |
+
+<img src="docs/marketing/images/android-home-pt.png" alt="Captura real da prévia Android com atividade sugerida, estrelas e conquistas" width="300">
+
+*Captura real do APK debug em emulador Android API 36, em 01/12/2026. Inclui alterações locais de idioma que aguardam integração.*
+
+A prévia Android compilou localmente e passou nas 15 verificações das regras de progressão. O APK foi instalado e abriu no emulador. A próxima validação cobre o fluxo completo, acessibilidade, preservação dos dados e uso com famílias.
+
+## Uma oportunidade para construir juntos
+
+O Mini Rotina parte de uma necessidade cotidiana das famílias, acompanhar pequenas atividades com clareza e incentivo. A visão é combinar uma experiência que a criança reconheça com ferramentas práticas para os responsáveis organizarem o dia.
+
+A hipótese comercial reúne um núcleo gratuito e recursos opcionais para adultos, como múltiplas rotinas, perfis e personalização. A próxima fase busca testar a utilidade com famílias e medir uso recorrente antes de definir preço e cobrança.
+
+**Buscamos conversar com parceiros de produto, design, educação e investidores interessados nessa construção.** O projeto está em fase de protótipo e prévia técnica. Tração, receita e disposição a pagar são hipóteses a validar.
+
+Conheça os marcos e as formas de participação no [documento de oportunidade](docs/marketing/OPORTUNIDADE.md). Para iniciar uma conversa, [abra uma issue](https://github.com/danielzoa/mini-rotina/issues) com sua área de interesse e proposta de contribuição.
+
+## For partners and investors
+
+Mini Rotina turns everyday activities into little adventures with visual timers and gentle encouragement. The product roadmap focuses on practical routine tools for parents and a recognizable companion for children.
+
+The Android preview adds Pingo’s progression, XP, levels and achievements. Family testing, reliable routine flows and evidence of ongoing use are the next milestones. We welcome conversations with product, design and education partners, and investors interested in this early stage. Monetization remains a hypothesis to validate.
+
+The campaign image presents the planned visual direction. The screenshot shows a real debug preview. See the [opportunity brief](docs/marketing/OPORTUNIDADE.md) for current evidence and next milestones.
+
+---
+
 **Small daily routines, clear timers, and gentle encouragement for children.**
 
 Created by [Daniel Dornelles Avramidis](https://github.com/danielzoa), an independent developer from Brazil.
