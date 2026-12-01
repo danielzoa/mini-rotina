@@ -19,17 +19,19 @@ O projeto tem versões nativas para Android e Windows. A próxima fase concentra
 | Entrega | Situação em 01/12/2026 |
 |---|---|
 | Atividades, timer, pausa e estrelas locais | Presentes na base Android |
-| Redesenho visual | [PR #1 em revisão](https://github.com/danielzoa/mini-rotina/pull/1) |
-| Pingo evolutivo, XP, níveis e conquistas | [Prévia 2.0 no PR #2](https://github.com/danielzoa/mini-rotina/pull/2) |
-| Escolha entre português e inglês | Implementação local em validação |
-| Rotinas editáveis e área dos responsáveis | Próximo marco de produto |
-| Pingo ilustrado e timer circular | Direção visual planejada |
+| Redesenho visual | Integrado à prévia 2.1 |
+| Pingo evolutivo, XP, níveis e conquistas | Integrados à prévia 2.1 |
+| Escolha entre português e inglês | Salva no aparelho |
+| Rotinas editáveis e área dos responsáveis | Ordem e duração das seis atividades, salvas localmente |
+| Pingo ilustrado e timer circular | Incluídos na prévia 2.1 |
 
-<img src="docs/marketing/images/android-home-pt.png" alt="Captura real da prévia Android com atividade sugerida, estrelas e conquistas" width="300">
+<img src="docs/marketing/images/android-home-2-1-pt.png" alt="Captura real da prévia Android com atividade sugerida, estrelas e conquistas" width="300">
 
-*Captura real do APK debug em emulador Android API 36, em 01/12/2026. Inclui alterações locais de idioma que aguardam integração.*
+*Captura real da prévia 2.1 no emulador Android API 36, em 01/12/2026. O saldo mostrado é um dado de teste.*
 
-A prévia Android compilou localmente e passou nas 15 verificações das regras de progressão. O APK foi instalado e abriu no emulador. A próxima validação cobre o fluxo completo, acessibilidade, preservação dos dados e uso com famílias.
+<img src="docs/marketing/images/android-timer-2-1-en.png" alt="Timer circular em inglês aguardando confirmação da criança" width="240"> <img src="docs/marketing/images/android-parents-2-1-en.png" alt="Área dos pais em inglês para ordenar atividades e ajustar a duração" width="240">
+
+A prévia Android compilou localmente e passou nas 15 verificações das regras de progressão. A suíte de regressão executou 39 verificações no emulador, incluindo idiomas, edição da rotina, confirmação, recompensas e recriação do timer. A próxima validação cobre aparelhos físicos, acessibilidade e uso com famílias.
 
 ## Uma oportunidade para construir juntos
 
@@ -77,7 +79,7 @@ The repository contains two native implementations. Features differ by platform;
 | Persistence | Local application data | SharedPreferences |
 | Main entry point | `windows/TimerInfantilWindows/MainWindow.xaml.cs` | `app/src/main/java/br/com/timerinfantil/activities/MainActivity.java` |
 
-The app is designed without a backend or account system. The Android timer currently stops when its activity is destroyed; background continuity should not be assumed.
+The app is designed without a backend or account system. The Android timer restores saved state when its Activity is recreated. It uses an elapsed-time deadline while running. Timer expiration asks the child to confirm completion before awarding progress. Closing the task or rebooting has no persistent alarm service.
 
 ## Activities
 
@@ -108,7 +110,7 @@ This build still requires the matching .NET Desktop Runtime on the target comput
 
 ### Android
 
-Open the repository root in Android Studio, sync Gradle, and run the `app` module on an emulator or device. This repository does not currently include a Gradle wrapper.
+Open the repository root in Android Studio, sync Gradle, and run the `app` module. The Gradle wrapper pins version 8.10.2 with a distribution checksum. Use JDK 17 or newer and Android SDK 35. On Windows, run `./gradlew.bat :app:assembleDebug :app:lintDebug`. See [Android validation](docs/VALIDACAO-ANDROID.md) for device checks.
 
 ## Repository map
 
@@ -122,7 +124,7 @@ Open the repository root in Android Studio, sync Gradle, and run the `app` modul
 
 ## Development priorities
 
-- Capture real screenshots for both platforms; the image above is an icon.
+- Capture and validate the Windows interface alongside the Android preview.
 - Document tested devices and Windows builds.
 - Check Android timer behavior during rotation and backgrounding.
 - Improve screen-reader labels, contrast, and touch targets through testing.
