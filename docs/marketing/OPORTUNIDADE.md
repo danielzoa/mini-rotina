@@ -13,8 +13,8 @@ Para a criança, o objetivo de produto é saber o que vem agora e acompanhar o t
 ## Evidência disponível
 
 - Código de versões nativas para Android e Windows publicado no repositório.
-- Redesenho Android e progressão em dois PRs de prévia, ainda em revisão na data deste documento.
-- Prévia Android compilada localmente, com 15 verificações Java das regras de progressão aprovadas e abertura em emulador API 36.
+- Prévia Android 2.1 com idiomas, rotinas locais editáveis, Pingo ilustrado e timer circular.
+- Prévia Android compilada localmente, com 15 verificações Java das regras de progressão e 39 verificações de regressão no emulador API 36.
 - Relato do criador de teste de um APK anterior, com feedback de que o visual melhorou e a experiência ainda precisava de mais funcionalidades.
 
 Esses resultados documentam o estágio técnico. Os próximos testes precisam medir utilidade, recorrência e disposição a pagar. Ainda não há métricas verificadas de clientes, receita ou retenção apresentadas neste projeto.

@@ -22,15 +22,29 @@ public final class ProgressStore {
     }
     public Set<String> completedToday() { return tasks(today()); }
 
+    /** Only the current timer may award progress. Replaced sessions expire without a growing ledger. */
+    public String beginSession() {
+        synchronized (ProgressStore.class) {
+            String session = java.util.UUID.randomUUID().toString();
+            if (!prefs.edit().putString("active_session", session).commit()) {
+                throw new IllegalStateException("Could not save timer session");
+            }
+            return session;
+        }
+    }
+
     // Uma estrela por sessão concluída. Repetições não contam duas vezes na missão diária.
-    public void complete(String session, String activity) {
-        if (session.equals(prefs.getString("last_reward_session", ""))) return;
+    public boolean complete(String session, String activity) {
+        synchronized (ProgressStore.class) {
+        if (session == null || !session.equals(prefs.getString("active_session", ""))) return false;
+        if (session.equals(prefs.getString("last_reward_session", ""))) return true;
         String date = today();
         Set<String> done = tasks(date);
         done.add(activity);
         int count = stars();
-        prefs.edit().putInt("stars", count < Integer.MAX_VALUE ? count + 1 : count)
+        return prefs.edit().putInt("stars", count < Integer.MAX_VALUE ? count + 1 : count)
             .putString("mission_date", date).putStringSet("mission_tasks", done)
-            .putString("last_reward_session", session).apply();
+            .putString("last_reward_session", session).commit();
+        }
     }
 }

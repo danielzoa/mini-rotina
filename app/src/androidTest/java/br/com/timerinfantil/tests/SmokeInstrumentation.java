@@ -1,0 +1,201 @@
+package br.com.timerinfantil.tests;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.widget.TextView;
+import br.com.timerinfantil.R;
+import br.com.timerinfantil.activities.MainActivity;
+import br.com.timerinfantil.activities.TimerActivity;
+import br.com.timerinfantil.activities.ParentsActivity;
+import br.com.timerinfantil.rewards.ProgressStore;
+import br.com.timerinfantil.rewards.RoutineStore;
+import java.util.Arrays;
+
+/** Device regressions for language persistence, timer recreation and exactly-once rewards.
+ * Run on a dedicated emulator: this suite clears the test installation's local preferences.
+ */
+public class SmokeInstrumentation extends Instrumentation {
+    private int checks;
+
+    @Override public void onCreate(Bundle args) { super.onCreate(args); start(); }
+
+    private void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+        checks++;
+        Bundle status = new Bundle();
+        status.putString("stream", "OK " + checks + " " + message + "\n");
+        sendStatus(0, status);
+    }
+
+    private Activity launch(Class<?> type, int seconds, boolean free) {
+        Intent intent = new Intent(getTargetContext(), type).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.putExtra(MainActivity.EXTRA_ACTIVITY_NAME, "Escovar os dentes");
+        intent.putExtra("activity_label", "activity_brush_teeth");
+        intent.putExtra(MainActivity.EXTRA_DURATION_SECONDS, seconds);
+        intent.putExtra(MainActivity.EXTRA_IS_FREE_PLAY, free);
+        Activity activity = startActivitySync(intent);
+        waitForIdleSync();
+        return activity;
+    }
+
+    private Activity recreate(Activity activity) {
+        ActivityMonitor monitor = addMonitor(activity.getClass().getName(), null, false);
+        runOnMainSync(activity::recreate);
+        Activity restored = waitForMonitorWithTimeout(monitor, 5000);
+        removeMonitor(monitor);
+        check(restored != null, "Activity recreated");
+        waitForIdleSync();
+        return restored;
+    }
+
+    private void close(Activity activity) { runOnMainSync(activity::finish); waitForIdleSync(); }
+
+    private void screenshot(String name) throws java.io.IOException {
+        waitForIdleSync();
+        android.graphics.Bitmap bitmap = getUiAutomation().takeScreenshot();
+        if (bitmap == null) throw new java.io.IOException("Screenshot unavailable");
+        java.io.File output = new java.io.File(getTargetContext().getExternalCacheDir(), name + ".png");
+        try (java.io.FileOutputStream stream = new java.io.FileOutputStream(output)) {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream);
+        }
+        bitmap.recycle();
+    }
+
+    private android.view.View find(android.view.View view, Class<?> type, String text) {
+        if (type.isInstance(view) && (text == null || (view instanceof TextView &&
+                text.contentEquals(((TextView) view).getText())))) return view;
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                android.view.View match = find(group.getChildAt(i), type, text);
+                if (match != null) return match;
+            }
+        }
+        return null;
+    }
+
+    private Activity chooseLanguage(Activity home, String language) {
+        ActivityMonitor monitor = addMonitor(MainActivity.class.getName(), null, false);
+        getUiAutomation();
+        runOnMainSync(() -> home.findViewById(R.id.buttonLanguage).performClick());
+        waitForIdleSync();
+        android.view.accessibility.AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
+        long deadline = SystemClock.uptimeMillis() + 5000;
+        while (root == null && SystemClock.uptimeMillis() < deadline) {
+            SystemClock.sleep(100);
+            root = getUiAutomation().getRootInActiveWindow();
+        }
+        check(root != null, "Language dialog accessibility root available");
+        java.util.List<android.view.accessibility.AccessibilityNodeInfo> choices = root.findAccessibilityNodeInfosByText(language);
+        check(!choices.isEmpty(), "Language choice visible");
+        android.view.accessibility.AccessibilityNodeInfo choice = choices.get(0);
+        while (!choice.isClickable() && choice.getParent() != null) choice = choice.getParent();
+        check(choice.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK), "Language choice clicked");
+        Activity restored = waitForMonitorWithTimeout(monitor, 5000);
+        removeMonitor(monitor);
+        check(restored != null, "Language recreates home");
+        waitForIdleSync();
+        return restored;
+    }
+
+    @Override public void onStart() {
+        Bundle result = new Bundle();
+        try {
+            Context context = getTargetContext();
+            for (String name : new String[]{"settings", "routine", "rewards"}) {
+                context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit();
+            }
+            // Old balances survive the new session protocol.
+            context.getSharedPreferences("rewards", Context.MODE_PRIVATE).edit().putInt("stars", 7).commit();
+            ProgressStore progress = new ProgressStore(context);
+            String a = progress.beginSession();
+            check(progress.complete(a, "Escovar os dentes"), "A completes");
+            String b = progress.beginSession();
+            check(progress.complete(b, "Leitura"), "B completes");
+            check(!progress.complete(a, "Escovar os dentes"), "Old A rejected after B");
+            check(progress.complete(b, "Leitura"), "B retry acknowledged");
+            check(progress.stars() == 9, "A B A B awards twice and preserves old balance");
+            check(progress.completedToday().size() == 2, "Distinct daily tasks");
+
+            RoutineStore routine = new RoutineStore(context);
+            check(routine.save(Arrays.asList(4, 0, 1, 2, 3, 5), new int[]{3, 10, 15, 20, 7, 5}), "Routine saves");
+            check(new RoutineStore(context).order().get(0) == 4 && routine.minutes(0) == 3, "Routine reloads");
+            check(!routine.save(Arrays.asList(4, 0, 1, 2, 3, 5), new int[]{0, 10, 15, 20, 7, 5}), "Invalid duration rejected");
+
+            Activity home = launch(MainActivity.class, 1, false);
+            check(home.getString(R.string.action_start).equals("Começar"), "Portuguese default");
+            home = chooseLanguage(home, "English");
+            check(context.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("language", "").equals("en"), "Selector persists English");
+            close(home);
+            home = launch(MainActivity.class, 1, false);
+            check(home.getString(R.string.action_start).equals("Start"), "English after reopening");
+            check(((TextView) home.findViewById(R.id.textNextAdventure)).getText().toString().contains("school"), "Saved order and legacy completions honored in English");
+            close(home);
+
+            Activity parents = launch(ParentsActivity.class, 1, false);
+            Activity editor = parents;
+            runOnMainSync(() -> ((android.widget.EditText) find(editor.getWindow().getDecorView(), android.widget.EditText.class, null)).setText("0"));
+            runOnMainSync(() -> find(editor.getWindow().getDecorView(), android.widget.Button.class, editor.getString(R.string.save)).performClick());
+            check(!parents.isFinishing() && routine.minutes(4) == 7, "Editor rejects invalid draft without saving");
+            runOnMainSync(() -> ((android.widget.EditText) find(editor.getWindow().getDecorView(), android.widget.EditText.class, null)).setText("9"));
+            parents = recreate(parents);
+            screenshot("parents-en");
+            Activity restoredEditor = parents;
+            check(((android.widget.EditText) find(parents.getWindow().getDecorView(), android.widget.EditText.class, null)).getText().toString().equals("9"), "Editor draft survives recreation");
+            runOnMainSync(() -> find(restoredEditor.getWindow().getDecorView(), android.widget.Button.class, restoredEditor.getString(R.string.save)).performClick());
+            waitForIdleSync();
+            check(routine.minutes(4) == 9 && parents.isFinishing(), "Editor saves draft and returns");
+
+            Activity timer = launch(TimerActivity.class, 1, false);
+            SystemClock.sleep(1500);
+            waitForIdleSync();
+            check(progress.stars() == 9, "Timer expiry waits for confirmation");
+            check(((TextView) timer.findViewById(R.id.buttonPause)).getText().toString().equals("I finished"), "English confirmation");
+            timer = recreate(timer);
+            SystemClock.sleep(1000);
+            screenshot("timer-en");
+            Activity confirm = timer;
+            runOnMainSync(() -> confirm.findViewById(R.id.buttonPause).performClick());
+            check(progress.stars() == 10, "Confirmation awards once");
+            timer = recreate(timer);
+            check(progress.stars() == 10, "Completed recreation does not repeat reward");
+            close(timer);
+
+            timer = launch(TimerActivity.class, 10, false);
+            Activity pause = timer;
+            runOnMainSync(() -> pause.findViewById(R.id.buttonPause).performClick());
+            timer = recreate(timer);
+            check(((TextView) timer.findViewById(R.id.buttonPause)).getText().toString().equals("Resume"), "Pause survives recreation");
+            close(timer);
+            check(progress.stars() == 10, "Abandoning paused timer awards nothing");
+
+            timer = launch(TimerActivity.class, 10, false);
+            SystemClock.sleep(1200);
+            timer = recreate(timer);
+            check(!((TextView) timer.findViewById(R.id.textTimerTime)).getText().toString().equals("00:10"), "Running recreation keeps elapsed time");
+            close(timer);
+
+            timer = launch(TimerActivity.class, 1, true);
+            SystemClock.sleep(1500);
+            waitForIdleSync();
+            check(progress.stars() == 10, "Free play awards nothing");
+            close(timer);
+            context.getSharedPreferences("rewards", Context.MODE_PRIVATE).edit().putString("mission_date", "2000-01-01").commit();
+            check(progress.completedToday().isEmpty() && progress.stars() == 10, "New day resets missions and keeps stars");
+            home = launch(MainActivity.class, 1, false);
+            home = chooseLanguage(home, "Português");
+            check(home.getString(R.string.action_start).equals("Começar"), "Switch back to Portuguese");
+            screenshot("home-pt");
+            close(home);
+            result.putString("stream", checks + " device checks passed\n");
+            finish(Activity.RESULT_OK, result);
+        } catch (Throwable error) {
+            result.putString("stream", "FAILED after " + checks + " checks: " + android.util.Log.getStackTraceString(error));
+            finish(Activity.RESULT_CANCELED, result);
+        }
+    }
+}

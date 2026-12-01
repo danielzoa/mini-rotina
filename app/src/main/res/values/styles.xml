@@ -8,6 +8,7 @@
     </style>
 
     <style name="ActivityButton">
+        <item name="android:background">@drawable/bg_action</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">72dp</item>
         <item name="android:layout_marginTop">12dp</item>
@@ -21,6 +22,7 @@
     </style>
 
     <style name="PrimaryActionButton">
+        <item name="android:background">@drawable/bg_action</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">64dp</item>
         <item name="android:backgroundTint">@color/button_primary</item>
@@ -31,6 +33,7 @@
     </style>
 
     <style name="SecondaryActionButton">
+        <item name="android:background">@drawable/bg_action</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">58dp</item>
         <item name="android:backgroundTint">@color/button_secondary</item>

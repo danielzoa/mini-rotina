@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background_soft"
@@ -7,12 +7,13 @@
     android:orientation="vertical"
     android:padding="24dp">
 
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center_horizontal">
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="Mini Rotina ✦" android:textColor="@color/royal" android:textSize="23sp" android:textStyle="bold" />
+        android:text="@string/home_title" android:textColor="@color/royal" android:textSize="23sp" android:textStyle="bold" />
 
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center" android:layout_marginTop="38dp" android:text="🐲"
-        android:contentDescription="Dragãozinho acompanha a atividade" android:textSize="80sp" />
+    <ImageView android:layout_width="match_parent" android:layout_height="120dp" android:src="@drawable/pingo"
+        android:scaleType="fitCenter" android:contentDescription="@string/timer_mascot" />
 
     <TextView
         android:id="@+id/textTimerActivityName"
@@ -23,23 +24,13 @@
         android:textSize="30sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/textTimerTime"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:gravity="center"
-        android:textColor="@color/text_primary"
-        android:textSize="72sp"
-        android:textStyle="bold" />
-
-    <ProgressBar
-        android:id="@+id/progressTimer"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="24dp"
-        android:layout_marginTop="24dp"
-        android:progressDrawable="@drawable/progress_timer" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="260dp" android:layout_marginTop="16dp">
+        <ProgressBar android:id="@+id/progressTimer" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="250dp" android:layout_height="250dp" android:layout_gravity="center"
+            android:progressDrawable="@drawable/progress_circle" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/textTimerTime" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:textColor="@color/text_primary" android:textSize="48sp" android:textStyle="bold" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/textTimerFeedback"
@@ -65,3 +56,4 @@
         android:text="@string/action_back_home" />
 
 </LinearLayout>
+</ScrollView>
