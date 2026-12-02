@@ -1,8 +1,10 @@
-# Mini Rotina 2.1 — execução e validação
+# Mini Rotina 2.1.1 — execução e validação
 
-Verificado em 01/12/2026 com emulador Android API 36. Build e lint passaram pelo wrapper. As 15 verificações Java de progressão e as 39 verificações de regressão no emulador passaram. Os testes usaram dados locais de demonstração.
+A prévia 2.1.1 usa o código de versão 4. No Android, se o aparelho falhar ao gravar a sessão, o app avisa a família e volta à tela inicial. A atividade pode ser iniciada de novo quando o armazenamento estiver disponível.
 
-SHA-256 do APK debug gerado localmente — `9F43517F5BD4061FC702928421511B2E4F453E3577E5D2BBF0D03512D79B25DB`. A verificação da assinatura passou, com o aviso da ferramenta sobre a entrada de metadados em META-INF.
+O APK de prévia tem depuração desativada. Ele usa a mesma chave de teste da prévia pública 2.1 para permitir a atualização com os dados existentes. A assinatura de produção é uma etapa separada, sob controle do responsável pela distribuição. O SHA-256 do APK publicado é `7569400d186fc37b674c071ce5b1b150b5eeec8a6eb8849057c9136ab6c0a7ad`.
+
+As preferências de idioma, rotina e progresso ficam no aparelho. O aplicativo desativa o backup do Android e exclui as preferências da transferência entre aparelhos no Android 12 ou posterior. Desinstalar o app pode apagar esse progresso.
 
 ## O que mudou
 
@@ -17,14 +19,14 @@ SHA-256 do APK debug gerado localmente — `9F43517F5BD4061FC702928421511B2E4F45
 
 ## Compilar
 
-JDK 17 ou superior, SDK Android 35, AGP 8.7.3 e Gradle wrapper 8.10.2. O checksum da distribuição está no arquivo do wrapper.
+JDK 17 ou superior, SDK Android 35, AGP 8.7.3 e Gradle wrapper 8.14.8. O checksum da distribuição está no arquivo do wrapper.
 
 ```powershell
-./gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew.bat :app:assemblePreview :app:assembleDebugAndroidTest :app:lintDebug
+adb install -r app/build/outputs/apk/preview/app-preview.apk
 ```
 
-O APK é debug. Atualizar uma instalação anterior preservando seus dados exige assinatura compatível. O fluxo de publicação de loja e a assinatura de produção ficam para um marco posterior.
+Para atualizar uma instalação pública, use o APK da página de versões do GitHub. Cada ambiente de desenvolvimento ou CI pode gerar sua própria chave de teste.
 
 ## Regressões no emulador
 
@@ -32,10 +34,10 @@ A suíte usa Instrumentation nativa do Android, sem bibliotecas de teste adicion
 
 ```powershell
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w br.com.timerinfantil.test/br.com.timerinfantil.tests.SmokeInstrumentation
+python tests/run_android_smoke.py
 ```
 
-O resultado deve conter `device checks passed`. A suíte cobre saldo anterior, A/B/A em recompensas, repetição da mesma sessão, rotina salva, duração inválida, idioma, confirmação de conclusão, recriação após pausa ou conclusão e brincadeira livre.
+O verificador exige a confirmação final de sucesso da instrumentação. Uma asserção, interrupção ou saída incompleta encerra a verificação com erro, inclusive quando o adb devolve código zero. O GitHub Actions executa esse verificador contra o APK de prévia antes de disponibilizar o artefato. A suíte cobre saldo anterior, A/B/A em recompensas, repetição da mesma sessão, rotina salva, duração inválida, idioma, confirmação de conclusão, recriação após pausa ou conclusão e brincadeira livre.
 
 ## Limites e próximos testes
 

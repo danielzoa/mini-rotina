@@ -63,4 +63,5 @@
   <string name="await_done">O tempo terminou. Você terminou a atividade?</string>
   <string name="confirm_done">Terminei</string>
   <string name="reward_error">Não foi possível registrar. Volte e tente uma nova atividade.</string>
+  <string name="session_error">Não foi possível iniciar o timer. Confira o espaço disponível e tente novamente.</string>
 </resources>

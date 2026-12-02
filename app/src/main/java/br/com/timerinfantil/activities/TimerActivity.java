@@ -42,8 +42,15 @@ public class TimerActivity extends LocalizedActivity {
         bindViews();
         readActivityData();
         setupButtons();
-        sessionId = savedInstanceState == null ? new ProgressStore(this).beginSession() : savedInstanceState.getString("session");
-        if (sessionId == null) sessionId = new ProgressStore(this).beginSession();
+        sessionId = savedInstanceState == null ? null : savedInstanceState.getString("session");
+        if (sessionId == null) {
+            sessionId = new ProgressStore(this).beginSession();
+            if (sessionId == null) {
+                android.widget.Toast.makeText(this, R.string.session_error, android.widget.Toast.LENGTH_LONG).show();
+                finish();
+                return;
+            }
+        }
         if (savedInstanceState != null) {
             isPaused = savedInstanceState.getBoolean("paused");
             completed = savedInstanceState.getBoolean("completed");

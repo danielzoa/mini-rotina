@@ -63,4 +63,5 @@
   <string name="await_done">Time is up. Have you finished the activity?</string>
   <string name="confirm_done">I finished</string>
   <string name="reward_error">Could not save progress. Go back and try a new activity.</string>
+  <string name="session_error">Could not start the timer. Check your available storage and try again.</string>
 </resources>

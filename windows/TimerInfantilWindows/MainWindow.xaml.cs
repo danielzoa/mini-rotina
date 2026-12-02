@@ -370,7 +370,8 @@ public partial class MainWindow : Window
 
     private void CheckScheduledAlarms(DateTime now)
     {
-        if (countdownTimer.IsEnabled)
+        // Pausing stops dispatcher ticks, but the family still owns this session.
+        if (countdownTimer.IsEnabled || isPaused)
         {
             return;
         }
@@ -448,6 +449,7 @@ public partial class MainWindow : Window
     {
         StopAlarmSound();
         countdownTimer.Stop();
+        isPaused = false;
         TimerPanel.Visibility = Visibility.Collapsed;
         SchedulePanel.Visibility = Visibility.Collapsed;
         HomePanel.Visibility = Visibility.Visible;

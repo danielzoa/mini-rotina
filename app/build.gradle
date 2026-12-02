@@ -10,10 +10,20 @@ android {
         applicationId "br.com.timerinfantil"
         minSdk 23
         targetSdk 35
-        versionCode 3
-        versionName "2.1-preview"
+        versionCode 4
+        versionName "2.1.1-preview"
         testInstrumentationRunner "br.com.timerinfantil.tests.SmokeInstrumentation"
     }
+    buildTypes {
+        preview {
+            initWith release
+            // Keeps updates compatible with the original test APK. Store signing is separate.
+            signingConfig signingConfigs.debug
+            debuggable false
+        }
+    }
+    // Both languages must be available offline after installing a Play bundle.
+    bundle.language.enableSplit = false
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

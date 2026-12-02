@@ -27,7 +27,8 @@ public final class ProgressStore {
         synchronized (ProgressStore.class) {
             String session = java.util.UUID.randomUUID().toString();
             if (!prefs.edit().putString("active_session", session).commit()) {
-                throw new IllegalStateException("Could not save timer session");
+                // The caller can return home and retry when storage is available.
+                return null;
             }
             return session;
         }
