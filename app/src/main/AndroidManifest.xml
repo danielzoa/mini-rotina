@@ -2,7 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/privacy_data_extraction_rules"
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
@@ -10,6 +12,7 @@
         <activity android:name=".activities.ParentsActivity" android:exported="false" />
         <activity
             android:name=".activities.TimerActivity"
+            android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
