@@ -64,4 +64,8 @@
   <string name="confirm_done">Terminei</string>
   <string name="reward_error">Não foi possível registrar. Volte e tente uma nova atividade.</string>
   <string name="session_error">Não foi possível iniciar o timer. Confira o espaço disponível e tente novamente.</string>
+  <string name="sleep_question">A criança já dormiu?</string>
+  <string name="sleep_yes">Sim</string>
+  <string name="sleep_no">Não</string>
+  <string name="sleep_elapsed">Tempo da rotina de sono</string>
 </resources>

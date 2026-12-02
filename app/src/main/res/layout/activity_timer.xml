@@ -50,6 +50,13 @@
         android:text="@string/action_pause" />
 
     <Button
+        android:id="@+id/buttonSleepNotYet"
+        style="@style/SecondaryActionButton"
+        android:layout_marginTop="12dp"
+        android:visibility="gone"
+        android:text="@string/sleep_no" />
+
+    <Button
         android:id="@+id/buttonBackHome"
         style="@style/SecondaryActionButton"
         android:layout_marginTop="12dp"

@@ -35,9 +35,13 @@ public class SmokeInstrumentation extends Instrumentation {
     }
 
     private Activity launch(Class<?> type, int seconds, boolean free) {
+        return launch(type, seconds, free, false);
+    }
+
+    private Activity launch(Class<?> type, int seconds, boolean free, boolean sleep) {
         Intent intent = new Intent(getTargetContext(), type).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        intent.putExtra(MainActivity.EXTRA_ACTIVITY_NAME, "Escovar os dentes");
-        intent.putExtra("activity_label", "activity_brush_teeth");
+        intent.putExtra(MainActivity.EXTRA_ACTIVITY_NAME, sleep ? "Dormir" : "Escovar os dentes");
+        intent.putExtra("activity_label", sleep ? "activity_sleep" : "activity_brush_teeth");
         intent.putExtra(MainActivity.EXTRA_DURATION_SECONDS, seconds);
         intent.putExtra(MainActivity.EXTRA_IS_FREE_PLAY, free);
         Activity activity = startActivitySync(intent);
@@ -212,6 +216,52 @@ public class SmokeInstrumentation extends Instrumentation {
             check(home.getString(R.string.action_start).equals("Começar"), "Switch back to Portuguese");
             screenshot("home-pt");
             close(home);
+
+            Activity sleep = launch(TimerActivity.class, 2, false, true);
+            java.lang.reflect.Field player = TimerActivity.class.getDeclaredField("lullaby");
+            player.setAccessible(true);
+            Object firstPlayer = player.get(sleep);
+            check(firstPlayer != null, "Sleep starts local music");
+            SystemClock.sleep(2300);
+            waitForIdleSync();
+            check(((TextView) sleep.findViewById(R.id.textTimerFeedback)).getText().toString()
+                    .equals("A criança já dormiu?"), "Sleep asks the caregiver");
+            runOnMainSync(() -> sleep.findViewById(R.id.buttonSleepNotYet).performClick());
+            check(sleep.findViewById(R.id.buttonSleepNotYet).getVisibility() == android.view.View.GONE
+                    && player.get(sleep) == firstPlayer, "No restarts countdown and keeps the same music");
+            SystemClock.sleep(2300);
+            waitForIdleSync();
+            runOnMainSync(() -> sleep.findViewById(R.id.buttonPause).performClick());
+            check(player.get(sleep) == null, "Yes releases the music");
+            check(progress.stars() == 11, "Sleep confirmation awards only once");
+            SystemClock.sleep(1150);
+            Activity restoredSleep = recreate(sleep);
+            check(player.get(restoredSleep) == null
+                    && ((TextView) restoredSleep.findViewById(R.id.textTimerTime)).getText().toString()
+                    .equals("00:00:04") && progress.stars() == 11,
+                    "Sleep result survives recreation without awarding a second star");
+            close(restoredSleep);
+            Activity unanswered = launch(TimerActivity.class, 1, false, true);
+            SystemClock.sleep(1300);
+            waitForIdleSync();
+            java.lang.reflect.Field answerDeadline = TimerActivity.class.getDeclaredField("sleepAnswerDeadline");
+            answerDeadline.setAccessible(true);
+            long grace = answerDeadline.getLong(unanswered) - SystemClock.elapsedRealtime();
+            check(grace > 290_000 && grace <= 300_000, "Unanswered sleep prompt allows five extra minutes");
+            runOnMainSync(() -> {
+                try {
+                    answerDeadline.setLong(unanswered, SystemClock.elapsedRealtime() + 100);
+                    java.lang.reflect.Method schedule = TimerActivity.class.getDeclaredMethod("scheduleSleepTimeout");
+                    schedule.setAccessible(true);
+                    schedule.invoke(unanswered);
+                } catch (ReflectiveOperationException error) {
+                    throw new AssertionError(error);
+                }
+            });
+            SystemClock.sleep(400);
+            waitForIdleSync();
+            check(unanswered.isFinishing() && player.get(unanswered) == null && progress.stars() == 11,
+                    "Unanswered sleep prompt closes silently without points");
             result.putString("stream", checks + " device checks passed\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable error) {

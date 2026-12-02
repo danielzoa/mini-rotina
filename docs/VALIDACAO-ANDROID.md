@@ -41,6 +41,8 @@ O verificador exige a confirmação final de sucesso da instrumentação. Uma as
 
 ## Limites e próximos testes
 
+Na versão em desenvolvimento, Dormir tem música suave enquanto a tela está em primeiro plano. Ao zerar, o Pet Hour pergunta “A criança já dormiu?” sem bip. Sim encerra a rotina, silencia a música e registra uma estrela e 10 XP. Não mantém a música e reinicia o intervalo. Sem resposta, a música para após cinco minutos e a tela fecha sem pontuação. O resultado informa a soma dos intervalos concluídos.
+
 Validar em aparelhos físicos, com fonte ampliada e TalkBack, e obter feedback de famílias. A pergunta da área dos pais é uma escolha simples de interação. Perfis, relatórios semanais, loja, sincronização e cobrança seguem como marcos futuros.
 
 O timer usa CountDownTimer e Bundle, com deadline baseado em elapsedRealtime. Um novo timer substitui a sessão anterior. Retomar a tela recriada é suportado. Continuidade após fechar a tarefa ou reiniciar o aparelho requer persistência e agendamento adicionais.
