@@ -6,6 +6,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.graphics.Rect;
+import android.view.MotionEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.TextView;
 import br.com.timerinfantil.R;
 import br.com.timerinfantil.activities.MainActivity;
@@ -85,22 +88,38 @@ public class SmokeInstrumentation extends Instrumentation {
         getUiAutomation();
         runOnMainSync(() -> home.findViewById(R.id.buttonLanguage).performClick());
         waitForIdleSync();
-        android.view.accessibility.AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
-        long deadline = SystemClock.uptimeMillis() + 5000;
-        while (root == null && SystemClock.uptimeMillis() < deadline) {
-            SystemClock.sleep(100);
+        // Wait for the dialog row itself. The home window may still be active during the transition.
+        AccessibilityNodeInfo root = null;
+        Rect bounds = new Rect();
+        long deadline = SystemClock.uptimeMillis() + 10000;
+        while (bounds.isEmpty() && SystemClock.uptimeMillis() < deadline) {
             root = getUiAutomation().getRootInActiveWindow();
+            if (root != null) {
+                for (AccessibilityNodeInfo row : root.findAccessibilityNodeInfosByText(language)) {
+                    if (language.contentEquals(row.getText() == null ? "" : row.getText()) && row.isVisibleToUser()) {
+                        row.getBoundsInScreen(bounds);
+                        if (!bounds.isEmpty()) break;
+                    }
+                }
+            }
+            if (!bounds.isEmpty()) break;
+            SystemClock.sleep(100);
         }
         check(root != null, "Language dialog accessibility root available");
-        java.util.List<android.view.accessibility.AccessibilityNodeInfo> choices = root.findAccessibilityNodeInfosByText(language);
-        check(!choices.isEmpty(), "Language choice visible");
-        android.view.accessibility.AccessibilityNodeInfo choice = choices.get(0);
-        while (!choice.isClickable() && choice.getParent() != null) choice = choice.getParent();
-        check(choice.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK), "Language choice clicked");
-        Activity restored = waitForMonitorWithTimeout(monitor, 5000);
+        check(!bounds.isEmpty(), "Language choice visible");
+        // List rows can handle touch even when their text node exposes no accessibility click action.
+        long downTime = SystemClock.uptimeMillis();
+        for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+            MotionEvent event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action,
+                    bounds.centerX(), bounds.centerY(), 0);
+            sendPointerSync(event);
+            event.recycle();
+        }
+        Activity restored = waitForMonitorWithTimeout(monitor, 10000);
         removeMonitor(monitor);
-        check(restored != null, "Language recreates home");
+        check(restored != null, "Language selection recreates home");
         waitForIdleSync();
+        check(restored != home, "Language switch replaces the previous home");
         return restored;
     }
 

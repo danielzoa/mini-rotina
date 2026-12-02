@@ -12,11 +12,15 @@ A criança encontra um próximo passo. A família acompanha uma proposta de roti
 
 [Conheça a oportunidade](docs/marketing/OPORTUNIDADE.md) · [Veja o código Android](app/src/main/) · [Contribua](CONTRIBUTING.md)
 
+[Baixar a prévia Android 2.1.1](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.1-preview) · [Como verificar o APK](docs/VALIDACAO-ANDROID.md)
+
+A prévia guarda o progresso e as rotinas no aparelho. Para manter os dados ao atualizar, instale o novo APK sobre a prévia anterior.
+
 ## Acompanhe a evolução
 
 O projeto tem versões nativas para Android e Windows. A próxima fase concentra o desenvolvimento da experiência Android, com rotinas personalizáveis e uma área dedicada aos responsáveis.
 
-| Entrega | Situação em 01/12/2026 |
+| Entrega | Situação em 02/12/2026 |
 |---|---|
 | Atividades, timer, pausa e estrelas locais | Presentes na base Android |
 | Redesenho visual | Integrado à prévia 2.1 |
@@ -110,7 +114,7 @@ This build still requires the matching .NET Desktop Runtime on the target comput
 
 ### Android
 
-Open the repository root in Android Studio, sync Gradle, and run the `app` module. The Gradle wrapper pins version 8.10.2 with a distribution checksum. Use JDK 17 or newer and Android SDK 35. On Windows, run `./gradlew.bat :app:assembleDebug :app:lintDebug`. See [Android validation](docs/VALIDACAO-ANDROID.md) for device checks.
+Open the repository root in Android Studio, sync Gradle, and run the `app` module. The Gradle wrapper pins version 8.14.8 with a distribution checksum. Use JDK 17 or newer and Android SDK 35. On Windows, run `./gradlew.bat :app:assembleDebug :app:lintDebug`. See [Android validation](docs/VALIDACAO-ANDROID.md) for device checks.
 
 ## Repository map
 
