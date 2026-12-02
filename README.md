@@ -1,18 +1,18 @@
-# Mini Rotina
+# Pet Hour
 
 **Pequenas aventuras do dia. · Little everyday adventures.**
 
-![Mini Rotina — pequenas aventuras do dia com Pingo](docs/marketing/images/mini-rotina-propaganda-referencias.png)
+![Pet Hour — pequenas aventuras do dia com Pingo](docs/marketing/images/mini-rotina-propaganda-referencias.png)
 
 *Conceito visual da evolução do produto. As telas ilustradas incluem recursos em desenvolvimento.*
 
-Uma escova de dentes, um livro, um quarto para organizar. O Mini Rotina transforma pequenas atividades em uma experiência visual, com tempo claro, incentivo gentil e espaço para brincar.
+Uma escova de dentes, um livro, um quarto para organizar. O Pet Hour transforma pequenas atividades em uma experiência visual, com tempo claro, incentivo gentil e espaço para brincar.
 
 A criança encontra um próximo passo. A família acompanha uma proposta de rotina mais clara e acolhedora. Pingo, o companheiro de aventuras, dá personalidade à evolução do projeto.
 
 [Conheça a oportunidade](docs/marketing/OPORTUNIDADE.md) · [Veja o código Android](app/src/main/) · [Contribua](CONTRIBUTING.md)
 
-[Baixar a prévia Android 2.1.1](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.1-preview) · [Como verificar o APK](docs/VALIDACAO-ANDROID.md)
+[Baixar o Pet Hour para Android](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Como verificar o APK](docs/VALIDACAO-ANDROID.md)
 
 A prévia guarda o progresso e as rotinas no aparelho. Para manter os dados ao atualizar, instale o novo APK sobre a prévia anterior.
 
@@ -39,7 +39,7 @@ A prévia Android compilou localmente e passou nas 15 verificações das regras 
 
 ## Uma oportunidade para construir juntos
 
-O Mini Rotina parte de uma necessidade cotidiana das famílias, acompanhar pequenas atividades com clareza e incentivo. A visão é combinar uma experiência que a criança reconheça com ferramentas práticas para os responsáveis organizarem o dia.
+O Pet Hour parte de uma necessidade cotidiana das famílias, acompanhar pequenas atividades com clareza e incentivo. A visão é combinar uma experiência que a criança reconheça com ferramentas práticas para os responsáveis organizarem o dia.
 
 A hipótese comercial reúne um núcleo gratuito e recursos opcionais para adultos, como múltiplas rotinas, perfis e personalização. A próxima fase busca testar a utilidade com famílias e medir uso recorrente antes de definir preço e cobrança.
 
@@ -49,7 +49,7 @@ Conheça os marcos e as formas de participação no [documento de oportunidade](
 
 ## For partners and investors
 
-Mini Rotina turns everyday activities into little adventures with visual timers and gentle encouragement. The product roadmap focuses on practical routine tools for parents and a recognizable companion for children.
+Pet Hour turns everyday activities into little adventures with visual timers and gentle encouragement. The product roadmap focuses on practical routine tools for parents and a recognizable companion for children.
 
 The Android preview adds Pingo’s progression, XP, levels and achievements. Family testing, reliable routine flows and evidence of ongoing use are the next milestones. We welcome conversations with product, design and education partners, and investors interested in this early stage. Monetization remains a hypothesis to validate.
 
@@ -63,11 +63,11 @@ Created by [Daniel Dornelles Avramidis](https://github.com/danielzoa), an indepe
 
 [Platforms](#platforms-and-current-features) · [Run locally](#run-locally) · [Contributing](CONTRIBUTING.md) · [Português](#em-português)
 
-<img src="windows/TimerInfantilWindows/Assets/MiniRotinaIconGrande.png" alt="Mini Rotina application icon" width="180">
+<img src="windows/TimerInfantilWindows/Assets/MiniRotinaIconGrande.png" alt="Pet Hour application icon" width="180">
 
 ## Why this project exists
 
-Mini Rotina helps children move through everyday activities with simple visual cues and positive feedback. Free play receives a friendly completion message without a performance reward.
+Pet Hour helps children move through everyday activities with simple visual cues and positive feedback. Free play receives a friendly completion message without a performance reward.
 
 The repository contains two native implementations. Features differ by platform; the Windows and Android versions should be evaluated separately.
 
@@ -140,6 +140,6 @@ No project license file is currently included. Public availability of the reposi
 
 ## Em português
 
-Mini Rotina ajuda crianças a seguir pequenas rotinas com timers, alarmes e reforço positivo. A proposta é oferecer previsibilidade com uma interface simples, preservando a brincadeira livre sem cobrança de desempenho.
+Pet Hour ajuda crianças a seguir pequenas rotinas com timers, alarmes e reforço positivo. A proposta é oferecer previsibilidade com uma interface simples, preservando a brincadeira livre sem cobrança de desempenho.
 
 Há versões nativas para Windows e Android, com recursos diferentes. A tabela acima distingue o que existe em cada uma; as instruções mostram como abrir e executar o projeto.

@@ -1,4 +1,4 @@
-# Timer Infantil Windows
+# Pet Hour para Windows
 
 Versao nativa para Windows criada com C# + WPF.
 

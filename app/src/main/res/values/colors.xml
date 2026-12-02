@@ -17,6 +17,7 @@
     <color name="activity_pink">#F5A8B8</color>
 
     <color name="button_primary">#F46F61</color>
+    <color name="button_primary_text">#192049</color>
     <color name="button_secondary">#D7EEF5</color>
     <color name="progress_background">#D7EEF5</color>
     <color name="progress_fill">#4A66D9</color>

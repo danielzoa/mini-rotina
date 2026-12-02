@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-  <string name="app_name">Mini Rotina</string>
+  <string name="app_name">Pet Hour</string>
   <string name="home_subtitle">Escolha uma atividade para começar.</string>
   <string name="activity_default">Atividade</string>
   <string name="activity_brush_teeth">🪥 Escovar os dentes</string>
@@ -16,7 +16,7 @@
   <string name="feedback_done">Muito bem! Você completou essa atividade 🌟</string>
   <string name="action_pause">Pausar</string>
   <string name="action_back_home">Voltar</string>
-  <string name="home_title">Mini Rotina ✦</string>
+  <string name="home_title">Pet Hour ✦</string>
   <string name="greeting">Olá, pequeno aventureiro!</string>
   <string name="encouragement">Uma coisinha de cada vez. Você consegue!</string>
   <string name="mascot_description">Pingo, amigo da rotina</string>
