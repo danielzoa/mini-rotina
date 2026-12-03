@@ -1,75 +1,29 @@
 # Pet Hour
 
-**Pequenas aventuras do dia. · Little everyday adventures.**
+**A daily routine kids can follow.**
 
-![Pet Hour — pequenas aventuras do dia com Pingo](docs/marketing/images/mini-rotina-propaganda-referencias.png)
+From brushing teeth to bedtime, Pet Hour shows kids what comes next and how much time is left. Caregivers can adjust the order and length of activities, and kids get gentle encouragement along the way.
 
-*Conceito visual da evolução do produto. As telas ilustradas incluem recursos em desenvolvimento.*
+[Download the Android preview](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Build locally](#run-locally) · [Contribute](CONTRIBUTING.md)
 
-Uma escova de dentes, um livro, um quarto para organizar. O Pet Hour transforma pequenas atividades em uma experiência visual, com tempo claro, incentivo gentil e espaço para brincar.
+<img src="docs/marketing/images/android-timer-2-1-en.png" alt="Pet Hour's circular timer awaiting confirmation" width="240"> <img src="docs/marketing/images/android-parents-2-1-en.png" alt="Caregiver screen for arranging activities and adjusting their duration" width="240">
 
-A criança encontra um próximo passo. A família acompanha uma proposta de rotina mais clara e acolhedora. Pingo, o companheiro de aventuras, dá personalidade à evolução do projeto.
+*Screenshots from the Android 2.1 preview.*
 
-[Conheça a oportunidade](docs/marketing/OPORTUNIDADE.md) · [Veja o código Android](app/src/main/) · [Contribua](CONTRIBUTING.md)
+## What families can do today
 
-[Baixar o Pet Hour para Android](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Como verificar o APK](docs/VALIDACAO-ANDROID.md)
+- Arrange six activities and set the time for each one.
+- Follow a visual countdown, with pause and resume, and collect stars for completing routine activities.
+- Watch Pingo grow as progress builds. Free play ends with a friendly message.
+- Switch between English and Portuguese. Routines and progress are stored on the device.
 
-A prévia guarda o progresso e as rotinas no aparelho. Para manter os dados ao atualizar, instale o novo APK sobre a prévia anterior.
+The next Android preview adds six selectable pets, a reaction when children tap their pet, and a bedtime routine with a lullaby and caregiver confirmation. [Follow development](https://github.com/danielzoa/mini-rotina/pull/7)
 
-## Acompanhe a evolução
+## For families, partners, and investors
 
-O projeto tem versões nativas para Android e Windows. A próxima fase concentra o desenvolvimento da experiência Android, com rotinas personalizáveis e uma área dedicada aos responsáveis.
+We're looking to pilot Pet Hour with families and learn whether kids can follow the routine with less prompting and whether caregivers find it easy to set up. We're exploring optional paid features for caregivers, including additional routines and profiles. [Get in touch](https://github.com/danielzoa/mini-rotina/issues/new)
 
-| Entrega | Situação em 02/12/2026 |
-|---|---|
-| Atividades, timer, pausa e estrelas locais | Presentes na base Android |
-| Redesenho visual | Integrado à prévia 2.1 |
-| Pingo evolutivo, XP, níveis e conquistas | Integrados à prévia 2.1 |
-| Escolha entre português e inglês | Salva no aparelho |
-| Rotinas editáveis e área dos responsáveis | Ordem e duração das seis atividades, salvas localmente |
-| Pingo ilustrado e timer circular | Incluídos na prévia 2.1 |
-
-<img src="docs/marketing/images/android-home-2-1-pt.png" alt="Captura real da prévia Android com atividade sugerida, estrelas e conquistas" width="300">
-
-*Captura real da prévia 2.1 no emulador Android API 36, em 01/12/2026. O saldo mostrado é um dado de teste.*
-
-<img src="docs/marketing/images/android-timer-2-1-en.png" alt="Timer circular em inglês aguardando confirmação da criança" width="240"> <img src="docs/marketing/images/android-parents-2-1-en.png" alt="Área dos pais em inglês para ordenar atividades e ajustar a duração" width="240">
-
-A prévia Android compilou localmente e passou nas 15 verificações das regras de progressão. A suíte de regressão executou 39 verificações no emulador, incluindo idiomas, edição da rotina, confirmação, recompensas e recriação do timer. A próxima validação cobre aparelhos físicos, acessibilidade e uso com famílias.
-
-## Uma oportunidade para construir juntos
-
-O Pet Hour parte de uma necessidade cotidiana das famílias, acompanhar pequenas atividades com clareza e incentivo. A visão é combinar uma experiência que a criança reconheça com ferramentas práticas para os responsáveis organizarem o dia.
-
-A hipótese comercial reúne um núcleo gratuito e recursos opcionais para adultos, como múltiplas rotinas, perfis e personalização. A próxima fase busca testar a utilidade com famílias e medir uso recorrente antes de definir preço e cobrança.
-
-**Buscamos conversar com parceiros de produto, design, educação e investidores interessados nessa construção.** O projeto está em fase de protótipo e prévia técnica. Tração, receita e disposição a pagar são hipóteses a validar.
-
-Conheça os marcos e as formas de participação no [documento de oportunidade](docs/marketing/OPORTUNIDADE.md). Para iniciar uma conversa, [abra uma issue](https://github.com/danielzoa/mini-rotina/issues) com sua área de interesse e proposta de contribuição.
-
-## For partners and investors
-
-Pet Hour turns everyday activities into little adventures with visual timers and gentle encouragement. The product roadmap focuses on practical routine tools for parents and a recognizable companion for children.
-
-The Android preview adds Pingo’s progression, XP, levels and achievements. Family testing, reliable routine flows and evidence of ongoing use are the next milestones. We welcome conversations with product, design and education partners, and investors interested in this early stage. Monetization remains a hypothesis to validate.
-
-The campaign image presents the planned visual direction. The screenshot shows a real debug preview. See the [opportunity brief](docs/marketing/OPORTUNIDADE.md) for current evidence and next milestones.
-
----
-
-**Small daily routines, clear timers, and gentle encouragement for children.**
-
-Created by [Daniel Dornelles Avramidis](https://github.com/danielzoa), an independent developer from Brazil.
-
-[Platforms](#platforms-and-current-features) · [Run locally](#run-locally) · [Contributing](CONTRIBUTING.md) · [Português](#em-português)
-
-<img src="windows/TimerInfantilWindows/Assets/MiniRotinaIconGrande.png" alt="Pet Hour application icon" width="180">
-
-## Why this project exists
-
-Pet Hour helps children move through everyday activities with simple visual cues and positive feedback. Free play receives a friendly completion message without a performance reward.
-
-The repository contains two native implementations. Features differ by platform; the Windows and Android versions should be evaluated separately.
+Created by [Daniel Dornelles Avramidis](https://github.com/danielzoa), an independent developer based in Brazil.
 
 ## Platforms and current features
 
@@ -137,9 +91,3 @@ Open the repository root in Android Studio, sync Gradle, and run the `app` modul
 ## License
 
 No project license file is currently included. Public availability of the repository does not itself grant an open-source license.
-
-## Em português
-
-Pet Hour ajuda crianças a seguir pequenas rotinas com timers, alarmes e reforço positivo. A proposta é oferecer previsibilidade com uma interface simples, preservando a brincadeira livre sem cobrança de desempenho.
-
-Há versões nativas para Windows e Android, com recursos diferentes. A tabela acima distingue o que existe em cada uma; as instruções mostram como abrir e executar o projeto.
