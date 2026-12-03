@@ -21,7 +21,7 @@ The next Android preview adds six selectable pets, a reaction when children tap 
 
 ## For families, partners, and investors
 
-We're looking to pilot Pet Hour with families and learn whether kids can follow the routine with less prompting and whether caregivers find it easy to set up. We're exploring optional paid features for caregivers, including additional routines and profiles. [Get in touch](https://github.com/danielzoa/mini-rotina/issues/new)
+We're looking to pilot Pet Hour with families and learn whether kids can follow the routine with less prompting and whether caregivers find it easy to set up. We're exploring optional paid features for caregivers, including additional routines and profiles. [Read the six-month pilot proposal](docs/marketing/INVESTOR-BRIEF.md) · [Get in touch](https://github.com/danielzoa/mini-rotina/issues/new)
 
 Created by [Daniel Dornelles Avramidis](https://github.com/danielzoa), an independent developer based in Brazil.
 
