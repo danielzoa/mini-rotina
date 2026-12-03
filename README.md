@@ -1,14 +1,14 @@
 # Pet Hour
 
-**Pequenas aventuras do dia. · Little everyday adventures.**
+**Uma rotina que a criança consegue acompanhar. · A daily routine kids can follow.**
 
 ![Pet Hour — pequenas aventuras do dia com Pingo](docs/marketing/images/mini-rotina-propaganda-referencias.png)
 
 *Conceito visual da evolução do produto. As telas ilustradas incluem recursos em desenvolvimento.*
 
-Uma escova de dentes, um livro, um quarto para organizar. O Pet Hour transforma pequenas atividades em uma experiência visual, com tempo claro, incentivo gentil e espaço para brincar.
+Da primeira escovação à hora de dormir, o Pet Hour mostra o que vem agora e quanto tempo falta. A criança acompanha pelo círculo na tela. A família escolhe a ordem e a duração das atividades.
 
-A criança encontra um próximo passo. A família acompanha uma proposta de rotina mais clara e acolhedora. Pingo, o companheiro de aventuras, dá personalidade à evolução do projeto.
+Na próxima prévia Android, a criança pode escolher entre seis pets e tocar neles para dar carinho. À noite, uma canção de ninar acompanha a rotina enquanto o responsável confirma a hora de encerrar.
 
 [Conheça a oportunidade](docs/marketing/OPORTUNIDADE.md) · [Veja o código Android](app/src/main/) · [Contribua](CONTRIBUTING.md)
 
@@ -18,9 +18,9 @@ A prévia guarda o progresso e as rotinas no aparelho. Para manter os dados ao a
 
 ## Acompanhe a evolução
 
-O projeto tem versões nativas para Android e Windows. A próxima fase concentra o desenvolvimento da experiência Android, com rotinas personalizáveis e uma área dedicada aos responsáveis.
+O projeto tem versões nativas para Android e Windows. Na prévia pública para Android, os responsáveis já podem ordenar seis atividades e escolher quanto tempo cada uma dura. A próxima entrega em teste acrescenta a escolha do pet e uma rotina de sono com música.
 
-| Entrega | Situação em 02/12/2026 |
+| Entrega | Situação em 03/12/2026 |
 |---|---|
 | Atividades, timer, pausa e estrelas locais | Presentes na base Android |
 | Redesenho visual | Integrado à prévia 2.1 |
@@ -28,6 +28,7 @@ O projeto tem versões nativas para Android e Windows. A próxima fase concentra
 | Escolha entre português e inglês | Salva no aparelho |
 | Rotinas editáveis e área dos responsáveis | Ordem e duração das seis atividades, salvas localmente |
 | Pingo ilustrado e timer circular | Incluídos na prévia 2.1 |
+| Seis pets, sentimentos e rotina de sono com música | Em teste no [PR 7](https://github.com/danielzoa/mini-rotina/pull/7) |
 
 <img src="docs/marketing/images/android-home-2-1-pt.png" alt="Captura real da prévia Android com atividade sugerida, estrelas e conquistas" width="300">
 
@@ -35,7 +36,13 @@ O projeto tem versões nativas para Android e Windows. A próxima fase concentra
 
 <img src="docs/marketing/images/android-timer-2-1-en.png" alt="Timer circular em inglês aguardando confirmação da criança" width="240"> <img src="docs/marketing/images/android-parents-2-1-en.png" alt="Área dos pais em inglês para ordenar atividades e ajustar a duração" width="240">
 
-A prévia Android compilou localmente e passou nas 15 verificações das regras de progressão. A suíte de regressão executou 39 verificações no emulador, incluindo idiomas, edição da rotina, confirmação, recompensas e recriação do timer. A próxima validação cobre aparelhos físicos, acessibilidade e uso com famílias.
+### A hora de dormir com Pingo
+
+<img src="docs/marketing/images/android-sono-2-2.png" alt="Pingo dorme sobre um travesseiro. A tela pergunta se a criança já dormiu e oferece os botões Sim e Não." width="300">
+
+*Captura real do candidato Android 2.2 no emulador.*
+
+A prévia pública 2.1.2 passou na integração contínua para Android. As próximas verificações cobrem o som em aparelho físico, a leitura com TalkBack e a experiência das famílias. [Resultado da prévia](https://github.com/danielzoa/mini-rotina/actions/runs/46946728358) · [Plano de validação da próxima versão](docs/PLANO-TERRA-SOL.md)
 
 ## Uma oportunidade para construir juntos
 

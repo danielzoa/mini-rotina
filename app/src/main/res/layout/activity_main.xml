@@ -20,13 +20,18 @@
             android:layout_marginTop="5dp" android:text="@string/encouragement"
             android:textColor="@color/text_secondary" android:textSize="17sp" />
         <TextView android:id="@+id/textMascot" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:focusable="true" android:clickable="true"
             android:gravity="center" android:padding="12dp" android:text="🥚"
             android:contentDescription="@string/mascot_description" android:textSize="76sp" />
         <ImageView android:id="@+id/imageMascot" android:layout_width="match_parent" android:layout_height="160dp"
+            android:focusable="true" android:clickable="true"
             android:scaleType="fitCenter" android:src="@drawable/pingo" android:contentDescription="@string/mascot_description" android:visibility="gone" />
         <TextView android:id="@+id/textMascotName" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center" android:textColor="@color/text_primary" android:textStyle="bold"
             android:textSize="20sp" android:layout_marginBottom="12dp" />
+        <TextView android:id="@+id/textPetMood" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:textColor="@color/text_primary" android:textSize="18sp"
+            android:accessibilityLiveRegion="polite" android:visibility="gone" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:padding="20dp" android:background="@drawable/bg_feature_card">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -41,6 +46,10 @@
                 android:textStyle="bold" android:textColor="@color/text_primary"
                 android:backgroundTint="@color/activity_yellow" />
         </LinearLayout>
+        <Button android:id="@+id/buttonChoosePet" style="@style/SecondaryActionButton"
+            android:layout_marginTop="12dp" android:text="@string/pet_choose" />
+        <Button android:id="@+id/buttonPetMood" style="@style/SecondaryActionButton"
+            android:layout_marginTop="8dp" android:text="@string/pet_feelings" />
         <TextView android:id="@+id/textUpcoming" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textSize="20sp" android:textColor="@color/text_primary" />
         <TextView android:id="@+id/textStars" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="20dp"
