@@ -4,7 +4,7 @@ Revisão de 3 de dezembro de 2026. A referência para quem já instalou o app é
 
 ## Como a próxima prévia deve funcionar
 
-- A escolha do pet fica no aparelho. Pingo tem poses de carinho, tristeza e soninho. Os demais têm retrato próprio e o sentimento indicado por texto. Selecionar tristeza preserva estrelas e XP. O sentimento escolhido sobrevive à recriação da tela inicial.
+- A escolha do pet fica no aparelho. Pingo tem poses de carinho, tristeza e soninho. Os demais têm retrato próprio e o sentimento indicado por texto. Ao tocar no pet, aparece carinho por dois segundos e depois retorna o sentimento escolhido. Selecionar tristeza preserva estrelas e XP. O sentimento escolhido sobrevive à recriação da tela inicial.
 - Ao abrir Dormir, Pingo já aparece com sono. A música local acompanha a contagem em primeiro plano. Ao zerar, aparece “A criança já dormiu?”. **Sim** encerra em silêncio e soma uma estrela e 10 XP uma única vez. **Não** inicia outro intervalo da duração configurada e mantém a música. Após cinco minutos sem resposta desde o fim do intervalo, a tela fecha e a música para, sem pontos. O tempo exibido no resultado soma os intervalos concluídos.
 - A prévia pública já permite ajustar duração e ordem das seis atividades, escolher o idioma e guardar o progresso local. O resumo semanal da arte promocional é conceitual.
 
@@ -43,4 +43,4 @@ O lint desta revisão encontrou avisos de orientação fixa, recursos sem uso e 
 
 Para a apresentação a investidores, Terra pode montar a demonstração e os slides com capturas validadas, informar qual APK foi demonstrado e testar os links do site quando houver publicação. O próximo marco de produto é observar famílias configurando a rotina e registrar dificuldades e retorno ao uso. Métricas comerciais dependem desse piloto.
 
-O roteiro de evolução inclui poses adicionais para os outros pets, reação breve ao carinho, estágios visuais, rotinas personalizadas além das seis atuais e perfis locais. Relatórios semanais exigem histórico por dia. Conta Google, sincronização e cobrança dependem de decisões de produto posteriores. Ao concluir a entrega, enviar ao Dot o link da versão e o resultado dos testes físicos.
+O roteiro de evolução inclui poses adicionais para os outros pets, estágios visuais, rotinas personalizadas além das seis atuais e perfis locais. Relatórios semanais exigem histórico por dia. Conta Google, sincronização e cobrança dependem de decisões de produto posteriores. Ao concluir a entrega, enviar ao Dot o link da versão e o resultado dos testes físicos.

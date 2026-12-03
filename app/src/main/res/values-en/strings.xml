@@ -78,6 +78,7 @@
   <string name="pet_feelings">Pet feelings</string>
   <string name="pet_mood_ready">Happy</string>
   <string name="pet_mood_affection">Cuddles</string>
+  <string name="pet_affection_reaction">💛 What a lovely cuddle!</string>
   <string name="pet_mood_sad">Sad</string>
   <string name="pet_mood_sleepy">Sleepy</string>
   <string name="pet_description">%1$s, %2$s</string>

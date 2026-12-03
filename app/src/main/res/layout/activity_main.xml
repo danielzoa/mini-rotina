@@ -20,9 +20,11 @@
             android:layout_marginTop="5dp" android:text="@string/encouragement"
             android:textColor="@color/text_secondary" android:textSize="17sp" />
         <TextView android:id="@+id/textMascot" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:focusable="true" android:clickable="true"
             android:gravity="center" android:padding="12dp" android:text="🥚"
             android:contentDescription="@string/mascot_description" android:textSize="76sp" />
         <ImageView android:id="@+id/imageMascot" android:layout_width="match_parent" android:layout_height="160dp"
+            android:focusable="true" android:clickable="true"
             android:scaleType="fitCenter" android:src="@drawable/pingo" android:contentDescription="@string/mascot_description" android:visibility="gone" />
         <TextView android:id="@+id/textMascotName" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center" android:textColor="@color/text_primary" android:textStyle="bold"

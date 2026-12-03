@@ -29,6 +29,8 @@ public class MainActivity extends LocalizedActivity {
     private br.com.timerinfantil.rewards.RoutineStore routine;
     private ProgressStore progress;
     private Pet.Mood petMood = Pet.Mood.READY;
+    private final android.os.Handler affectionHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable endAffection = () -> refreshPet(ProgressRules.stage(progress.stars()));
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -51,6 +53,8 @@ public class MainActivity extends LocalizedActivity {
         findViewById(R.id.buttonAchievements).setOnClickListener(v -> showAlbum());
         findViewById(R.id.buttonChoosePet).setOnClickListener(v -> choosePet());
         findViewById(R.id.buttonPetMood).setOnClickListener(v -> choosePetMood());
+        findViewById(R.id.imageMascot).setOnClickListener(v -> showAffection());
+        findViewById(R.id.textMascot).setOnClickListener(v -> showAffection());
     }
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
@@ -60,6 +64,24 @@ public class MainActivity extends LocalizedActivity {
     @Override protected void onResume() {
         super.onResume();
         refreshAdventure();
+    }
+
+    @Override protected void onStop() {
+        affectionHandler.removeCallbacks(endAffection);
+        super.onStop();
+    }
+
+    private void showAffection() {
+        affectionHandler.removeCallbacks(endAffection);
+        Pet pet = Pet.selected(this);
+        ImageView portrait = findViewById(R.id.imageMascot);
+        findViewById(R.id.textMascot).setVisibility(View.GONE);
+        portrait.setVisibility(View.VISIBLE);
+        pet.show(portrait, Pet.Mood.AFFECTION);
+        TextView mood = findViewById(R.id.textPetMood);
+        mood.setText(R.string.pet_affection_reaction);
+        mood.setVisibility(View.VISIBLE);
+        affectionHandler.postDelayed(endAffection, 2000);
     }
     private void openParents() {
         android.widget.EditText answer = new android.widget.EditText(this);
@@ -124,6 +146,7 @@ public class MainActivity extends LocalizedActivity {
     }
 
     private void refreshPet(int stage) {
+        affectionHandler.removeCallbacks(endAffection);
         Pet pet = Pet.selected(this);
         boolean egg = pet == Pet.PINGO && stage == 1 && petMood == Pet.Mood.READY;
         findViewById(R.id.textMascot).setVisibility(egg ? android.view.View.VISIBLE : android.view.View.GONE);

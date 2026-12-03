@@ -248,6 +248,14 @@ public class SmokeInstrumentation extends Instrumentation {
             home = recreate(home);
             check("Pingo, Triste".contentEquals(home.findViewById(R.id.imageMascot).getContentDescription()),
                     "Selected mood survives screen recreation");
+            Activity affectionHome = home;
+            runOnMainSync(() -> affectionHome.findViewById(R.id.imageMascot).performClick());
+            check("Pingo, Carinho".contentEquals(home.findViewById(R.id.imageMascot).getContentDescription()),
+                    "Touch shows affection");
+            SystemClock.sleep(2300);
+            waitForIdleSync();
+            check("Pingo, Triste".contentEquals(home.findViewById(R.id.imageMascot).getContentDescription())
+                    && progress.stars() == 10, "Touch restores selected mood without changing progress");
             close(home);
 
             Activity sleep = launch(TimerActivity.class, 2, false, true);
