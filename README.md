@@ -1,14 +1,14 @@
 # Pet Hour
 
-**Pequenas aventuras do dia. · Little everyday adventures.**
+**Uma rotina que a criança consegue acompanhar. · A daily routine kids can follow.**
 
 ![Pet Hour — pequenas aventuras do dia com Pingo](docs/marketing/images/mini-rotina-propaganda-referencias.png)
 
 *Conceito visual da evolução do produto. As telas ilustradas incluem recursos em desenvolvimento.*
 
-Uma escova de dentes, um livro, um quarto para organizar. O Pet Hour transforma pequenas atividades em uma experiência visual, com tempo claro, incentivo gentil e espaço para brincar.
+Da primeira escovação à hora de dormir, o Pet Hour mostra o que vem agora e quanto tempo falta. A criança acompanha pelo círculo na tela. A família escolhe a ordem e a duração das atividades.
 
-A criança encontra um próximo passo. A família acompanha uma proposta de rotina mais clara e acolhedora. Pingo, o companheiro de aventuras, dá personalidade à evolução do projeto.
+Na próxima prévia Android, a criança pode escolher entre seis pets e tocar neles para dar carinho. À noite, uma canção de ninar acompanha a rotina enquanto o responsável confirma a hora de encerrar.
 
 [Conheça a oportunidade](docs/marketing/OPORTUNIDADE.md) · [Veja o código Android](app/src/main/) · [Contribua](CONTRIBUTING.md)
 
@@ -35,6 +35,12 @@ O projeto tem versões nativas para Android e Windows. Na prévia pública para 
 *Captura real da prévia 2.1 no emulador Android API 36, em 01/12/2026. O saldo mostrado é um dado de teste.*
 
 <img src="docs/marketing/images/android-timer-2-1-en.png" alt="Timer circular em inglês aguardando confirmação da criança" width="240"> <img src="docs/marketing/images/android-parents-2-1-en.png" alt="Área dos pais em inglês para ordenar atividades e ajustar a duração" width="240">
+
+### A hora de dormir com Pingo
+
+<img src="docs/marketing/images/android-sono-2-2.png" alt="Pingo dorme sobre um travesseiro. A tela pergunta se a criança já dormiu e oferece os botões Sim e Não." width="300">
+
+*Captura real do candidato Android 2.2 no emulador.*
 
 A prévia pública 2.1.2 passou na integração contínua para Android. As próximas verificações cobrem o som em aparelho físico, a leitura com TalkBack e a experiência das famílias. [Resultado da prévia](https://github.com/danielzoa/mini-rotina/actions/runs/46946728358) · [Plano de validação da próxima versão](docs/PLANO-TERRA-SOL.md)
 

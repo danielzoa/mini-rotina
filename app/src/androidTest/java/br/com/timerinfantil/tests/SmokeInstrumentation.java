@@ -269,6 +269,7 @@ public class SmokeInstrumentation extends Instrumentation {
             waitForIdleSync();
             check(((TextView) sleep.findViewById(R.id.textTimerFeedback)).getText().toString()
                     .equals("A criança já dormiu?"), "Sleep asks the caregiver");
+            screenshot("sleep-pt");
             runOnMainSync(() -> sleep.findViewById(R.id.buttonSleepNotYet).performClick());
             check(sleep.findViewById(R.id.buttonSleepNotYet).getVisibility() == android.view.View.GONE
                     && player.get(sleep) == firstPlayer, "No restarts countdown and keeps the same music");

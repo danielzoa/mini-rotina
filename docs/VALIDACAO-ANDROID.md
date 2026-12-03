@@ -2,6 +2,8 @@
 
 ## Prévia pública e versão em teste
 
+O candidato Android **2.2-preview** usa o código de versão **6**. Em um emulador Android API 36, a instalação por cima da 2.1.2 pública foi aceita com a mesma assinatura e o candidato passou nas 67 verificações da suíte. A conferência anterior com progresso fictício usou dois APKs de código 5. A escuta em aparelho físico e o uso manual com TalkBack seguem pendentes.
+
 A [prévia pública 2.1.2](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) é a referência para atualização. O SHA-256 do APK publicado é `61602e8566a1ff5acf5bf06f65587cce23012a739e6abdb96bd0fab55763dd3f`. O [PR 7](https://github.com/danielzoa/mini-rotina/pull/7) acrescenta pets, sentimentos e sono. Os critérios para distribuir essa próxima prévia estão no [plano de entrega](PLANO-TERRA-SOL.md).
 
 ## Histórico da prévia 2.1.1
