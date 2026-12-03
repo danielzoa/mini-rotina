@@ -2,19 +2,20 @@
 
 Pequenas aventuras do dia. Uma experiência infantil acolhedora, com ferramentas práticas para a rotina familiar.
 
-Criado por Daniel Dornelles Avramidis, desenvolvedor independente brasileiro. Atualizado em 01/12/2026.
+Criado por Daniel Dornelles Avramidis, desenvolvedor independente brasileiro. Atualizado em 03/12/2026.
 
 ## A proposta
 
 Escovar os dentes, preparar-se para a escola, ler e brincar fazem parte do dia. O Pet Hour propõe transformar essas atividades em passos visuais claros, com temporizadores e incentivo gentil. A evolução do Pingo dá uma identidade própria à experiência.
 
-Para a criança, o objetivo de produto é saber o que vem agora e acompanhar o tempo. Para o responsável, a próxima entrega é organizar ordem e duração das atividades. A brincadeira livre integra a proposta com feedback leve.
+De manhã, a criança vê o que vem agora e acompanha o tempo pelo círculo na tela. O responsável já pode colocar a escovação antes da mochila e ajustar os minutos de cada atividade. Na brincadeira livre, a criança recebe uma mensagem carinhosa ao terminar.
 
 ## Evidência disponível
 
 - Código de versões nativas para Android e Windows publicado no repositório.
 - Prévia Android 2.1.2 com idiomas, rotinas locais editáveis, Pingo ilustrado, timer circular e ajustes de acessibilidade.
-- Prévia Android compilada localmente, com 15 verificações Java das regras de progressão e 39 verificações de regressão no emulador API 36.
+- Compilação, lint e testes da prévia pública registrados na [execução da integração contínua](https://github.com/danielzoa/mini-rotina/actions/runs/46946728358).
+- A próxima experiência em teste permite escolher um companheiro e ouvir uma canção de ninar enquanto o responsável acompanha a hora de dormir. [Desenvolvimento da próxima prévia](https://github.com/danielzoa/mini-rotina/pull/7)
 - Relato do criador de teste de um APK anterior, com feedback de que o visual melhorou e a experiência ainda precisava de mais funcionalidades.
 
 Esses resultados documentam o estágio técnico. Os próximos testes precisam medir utilidade, recorrência e disposição a pagar. Ainda não há métricas verificadas de clientes, receita ou retenção apresentadas neste projeto.
@@ -22,8 +23,8 @@ Esses resultados documentam o estágio técnico. Os próximos testes precisam me
 ## Marcos para a próxima fase
 
 1. **Confiabilidade da prévia.** Validar idiomas, timer, pausa, retomada, recompensas e preservação de dados. Entregar um APK vinculado a um commit testado.
-2. **Valor para a família.** Implementar rotina local editável, ordem das atividades e área dos responsáveis. Validar se as famílias conseguem configurar e acompanhar o fluxo.
-3. **Identidade e acessibilidade.** Aplicar Pingo ilustrado, cartões de sequência e timer circular. Testar leitura, toque, fonte ampliada e navegação acessível.
+2. **Valor para a família.** Observar se um responsável consegue ajustar a ordem e a duração das atividades e se a criança encontra a próxima tarefa sem ajuda.
+3. **Identidade e acessibilidade.** Avaliar se os cartões, o Pingo e o timer circular continuam fáceis de entender com fonte ampliada, navegação por toque e leitor de tela.
 4. **Validação com famílias.** Definir um piloto consentido e medir conclusão da configuração, retorno ao uso, dificuldades e feedback dos responsáveis. Estabelecer metas depois de obter uma linha de base.
 5. **Modelo comercial.** Testar o interesse por recursos opcionais para adultos. Comparar compra única e assinatura conforme o valor contínuo que o produto conseguir entregar.
 

@@ -18,9 +18,9 @@ A prévia guarda o progresso e as rotinas no aparelho. Para manter os dados ao a
 
 ## Acompanhe a evolução
 
-O projeto tem versões nativas para Android e Windows. A próxima fase concentra o desenvolvimento da experiência Android, com rotinas personalizáveis e uma área dedicada aos responsáveis.
+O projeto tem versões nativas para Android e Windows. Na prévia pública para Android, os responsáveis já podem ordenar seis atividades e escolher quanto tempo cada uma dura. A próxima entrega em teste acrescenta a escolha do pet e uma rotina de sono com música.
 
-| Entrega | Situação em 02/12/2026 |
+| Entrega | Situação em 03/12/2026 |
 |---|---|
 | Atividades, timer, pausa e estrelas locais | Presentes na base Android |
 | Redesenho visual | Integrado à prévia 2.1 |
@@ -28,6 +28,7 @@ O projeto tem versões nativas para Android e Windows. A próxima fase concentra
 | Escolha entre português e inglês | Salva no aparelho |
 | Rotinas editáveis e área dos responsáveis | Ordem e duração das seis atividades, salvas localmente |
 | Pingo ilustrado e timer circular | Incluídos na prévia 2.1 |
+| Seis pets, sentimentos e rotina de sono com música | Em teste no [PR 7](https://github.com/danielzoa/mini-rotina/pull/7) |
 
 <img src="docs/marketing/images/android-home-2-1-pt.png" alt="Captura real da prévia Android com atividade sugerida, estrelas e conquistas" width="300">
 
@@ -35,7 +36,7 @@ O projeto tem versões nativas para Android e Windows. A próxima fase concentra
 
 <img src="docs/marketing/images/android-timer-2-1-en.png" alt="Timer circular em inglês aguardando confirmação da criança" width="240"> <img src="docs/marketing/images/android-parents-2-1-en.png" alt="Área dos pais em inglês para ordenar atividades e ajustar a duração" width="240">
 
-A prévia Android compilou localmente e passou nas 15 verificações das regras de progressão. A suíte de regressão executou 39 verificações no emulador, incluindo idiomas, edição da rotina, confirmação, recompensas e recriação do timer. A próxima validação cobre aparelhos físicos, acessibilidade e uso com famílias.
+A prévia pública 2.1.2 passou na integração contínua para Android. As próximas verificações cobrem o som em aparelho físico, a leitura com TalkBack e a experiência das famílias. [Resultado da prévia](https://github.com/danielzoa/mini-rotina/actions/runs/46946728358) · [Plano de validação da próxima versão](docs/PLANO-TERRA-SOL.md)
 
 ## Uma oportunidade para construir juntos
 

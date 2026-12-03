@@ -89,8 +89,18 @@ public class SmokeInstrumentation extends Instrumentation {
 
     private Activity chooseLanguage(Activity home, String language) {
         ActivityMonitor monitor = addMonitor(MainActivity.class.getName(), null, false);
+        chooseDialogItem(home, R.id.buttonLanguage, language);
+        Activity restored = waitForMonitorWithTimeout(monitor, 10000);
+        removeMonitor(monitor);
+        check(restored != null, "Language selection recreates home");
+        waitForIdleSync();
+        check(restored != home, "Language switch replaces the previous home");
+        return restored;
+    }
+
+    private void chooseDialogItem(Activity home, int button, String label) {
         getUiAutomation();
-        runOnMainSync(() -> home.findViewById(R.id.buttonLanguage).performClick());
+        runOnMainSync(() -> home.findViewById(button).performClick());
         waitForIdleSync();
         // Wait for the dialog row itself. The home window may still be active during the transition.
         AccessibilityNodeInfo root = null;
@@ -99,8 +109,8 @@ public class SmokeInstrumentation extends Instrumentation {
         while (bounds.isEmpty() && SystemClock.uptimeMillis() < deadline) {
             root = getUiAutomation().getRootInActiveWindow();
             if (root != null) {
-                for (AccessibilityNodeInfo row : root.findAccessibilityNodeInfosByText(language)) {
-                    if (language.contentEquals(row.getText() == null ? "" : row.getText()) && row.isVisibleToUser()) {
+                for (AccessibilityNodeInfo row : root.findAccessibilityNodeInfosByText(label)) {
+                    if (label.contentEquals(row.getText() == null ? "" : row.getText()) && row.isVisibleToUser()) {
                         row.getBoundsInScreen(bounds);
                         if (!bounds.isEmpty()) break;
                     }
@@ -109,8 +119,9 @@ public class SmokeInstrumentation extends Instrumentation {
             if (!bounds.isEmpty()) break;
             SystemClock.sleep(100);
         }
-        check(root != null, "Language dialog accessibility root available");
-        check(!bounds.isEmpty(), "Language choice visible");
+        check(root != null, "Dialog accessibility root available");
+        check(!bounds.isEmpty(), "Dialog choice visible: " + label);
+        int dialogWindow = root.getWindowId();
         // List rows can handle touch even when their text node exposes no accessibility click action.
         long downTime = SystemClock.uptimeMillis();
         for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
@@ -119,12 +130,16 @@ public class SmokeInstrumentation extends Instrumentation {
             sendPointerSync(event);
             event.recycle();
         }
-        Activity restored = waitForMonitorWithTimeout(monitor, 10000);
-        removeMonitor(monitor);
-        check(restored != null, "Language selection recreates home");
-        waitForIdleSync();
-        check(restored != home, "Language switch replaces the previous home");
-        return restored;
+        long closeDeadline = SystemClock.uptimeMillis() + 5000;
+        while (SystemClock.uptimeMillis() < closeDeadline) {
+            AccessibilityNodeInfo active = getUiAutomation().getRootInActiveWindow();
+            if (active != null && active.getWindowId() != dialogWindow) {
+                waitForIdleSync();
+                return;
+            }
+            SystemClock.sleep(50);
+        }
+        throw new AssertionError("Dialog stayed open after selecting " + label);
     }
 
     @Override public void onStart() {
@@ -215,9 +230,29 @@ public class SmokeInstrumentation extends Instrumentation {
             home = chooseLanguage(home, "Português");
             check(home.getString(R.string.action_start).equals("Começar"), "Switch back to Portuguese");
             screenshot("home-pt");
+            chooseDialogItem(home, R.id.buttonChoosePet, "Tigrinho");
+            check(home.findViewById(R.id.imageMascot).getContentDescription().toString()
+                    .startsWith("Tigrinho"), "Pet picker displays selected tiger");
+            close(home);
+
+            home = launch(MainActivity.class, 1, false);
+            check(home.findViewById(R.id.imageMascot).getContentDescription().toString()
+                    .startsWith("Tigrinho"), "Selected pet persists on reopening");
+            chooseDialogItem(home, R.id.buttonChoosePet, "Pingo");
+            chooseDialogItem(home, R.id.buttonPetMood, "Carinho");
+            CharSequence affection = home.findViewById(R.id.imageMascot).getContentDescription();
+            check("Pingo, Carinho".contentEquals(affection), "Pingo shows affection: " + affection);
+            chooseDialogItem(home, R.id.buttonPetMood, "Triste");
+            check(home.findViewById(R.id.imageMascot).getContentDescription().toString()
+                    .equals("Pingo, Triste") && progress.stars() == 10, "Sadness changes art without affecting progress");
+            home = recreate(home);
+            check("Pingo, Triste".contentEquals(home.findViewById(R.id.imageMascot).getContentDescription()),
+                    "Selected mood survives screen recreation");
             close(home);
 
             Activity sleep = launch(TimerActivity.class, 2, false, true);
+            check(sleep.findViewById(R.id.imageTimerMascot).getContentDescription().toString()
+                    .equals("Pingo, Soninho"), "Sleep opens immediately with sleepy Pingo");
             java.lang.reflect.Field player = TimerActivity.class.getDeclaredField("lullaby");
             player.setAccessible(true);
             Object firstPlayer = player.get(sleep);
@@ -262,6 +297,16 @@ public class SmokeInstrumentation extends Instrumentation {
             waitForIdleSync();
             check(unanswered.isFinishing() && player.get(unanswered) == null && progress.stars() == 11,
                     "Unanswered sleep prompt closes silently without points");
+            // Simulate restoring a running session one minute after its original countdown expired.
+            Activity overdue = launch(TimerActivity.class, 120, false, true);
+            java.lang.reflect.Field deadline = TimerActivity.class.getDeclaredField("deadline");
+            deadline.setAccessible(true);
+            long originalEnd = SystemClock.elapsedRealtime() - 60_000;
+            deadline.setLong(overdue, originalEnd);
+            overdue = recreate(overdue);
+            check(answerDeadline.getLong(overdue) == originalEnd + 300_000,
+                    "Restoring an overdue timer keeps the original five-minute cutoff");
+            close(overdue);
             result.putString("stream", checks + " device checks passed\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable error) {

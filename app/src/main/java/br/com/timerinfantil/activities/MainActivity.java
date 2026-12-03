@@ -3,7 +3,11 @@ package br.com.timerinfantil.activities;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import java.util.Set;
@@ -24,9 +28,16 @@ public class MainActivity extends LocalizedActivity {
         R.string.activity_clean_room, R.string.activity_homework, R.string.activity_reading, R.string.activity_sleep};
     private br.com.timerinfantil.rewards.RoutineStore routine;
     private ProgressStore progress;
+    private Pet.Mood petMood = Pet.Mood.READY;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (state != null) {
+            String savedMood = state.getString("petMood");
+            for (Pet.Mood mood : Pet.Mood.values()) {
+                if (mood.name().equals(savedMood)) petMood = mood;
+            }
+        }
         setContentView(R.layout.activity_main);
         progress = new ProgressStore(this);
         routine = new br.com.timerinfantil.rewards.RoutineStore(this);
@@ -38,7 +49,14 @@ public class MainActivity extends LocalizedActivity {
         }
         findViewById(R.id.buttonFreePlay).setOnClickListener(v -> openTimer("Brincadeira livre", 1800, true));
         findViewById(R.id.buttonAchievements).setOnClickListener(v -> showAlbum());
+        findViewById(R.id.buttonChoosePet).setOnClickListener(v -> choosePet());
+        findViewById(R.id.buttonPetMood).setOnClickListener(v -> choosePetMood());
     }
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString("petMood", petMood.name());
+    }
+
     @Override protected void onResume() {
         super.onResume();
         refreshAdventure();
@@ -67,6 +85,61 @@ public class MainActivity extends LocalizedActivity {
                 }).show();
     }
     private void openRoutine(int index) { openTimer(names[index], routine.minutes(index)*60, false); }
+
+    private void choosePet() {
+        Pet[] pets = Pet.values();
+        String[] choices = new String[pets.length];
+        for (int i = 0; i < pets.length; i++) choices[i] = getString(pets[i].label);
+        int iconSize = Math.round(38 * getResources().getDisplayMetrics().density);
+        ArrayAdapter<String> options = new ArrayAdapter<String>(
+                this, android.R.layout.simple_list_item_single_choice, choices) {
+            @Override public View getView(int position, View recycled, ViewGroup parent) {
+                TextView row = (TextView) super.getView(position, recycled, parent);
+                android.graphics.drawable.Drawable icon = getDrawable(pets[position].portrait);
+                icon.setBounds(0, 0, iconSize, iconSize);
+                row.setCompoundDrawablePadding(iconSize / 4);
+                row.setCompoundDrawablesRelative(icon, null, null, null);
+                return row;
+            }
+        };
+        new AlertDialog.Builder(this).setTitle(R.string.pet_choose)
+                .setSingleChoiceItems(options, Pet.selected(this).ordinal(), (dialog, which) -> {
+                    pets[which].select(this);
+                    petMood = Pet.Mood.READY;
+                    refreshPet(ProgressRules.stage(progress.stars()));
+                    dialog.dismiss();
+                }).setNegativeButton(R.string.cancel, null).show();
+    }
+
+    private void choosePetMood() {
+        Pet.Mood[] moods = Pet.Mood.values();
+        String[] choices = new String[moods.length];
+        for (int i = 0; i < moods.length; i++) choices[i] = getString(moods[i].label);
+        new AlertDialog.Builder(this).setTitle(R.string.pet_feelings)
+                .setSingleChoiceItems(choices, petMood.ordinal(), (dialog, which) -> {
+                    petMood = moods[which];
+                    refreshPet(ProgressRules.stage(progress.stars()));
+                    dialog.dismiss();
+                }).setNegativeButton(R.string.cancel, null).show();
+    }
+
+    private void refreshPet(int stage) {
+        Pet pet = Pet.selected(this);
+        boolean egg = pet == Pet.PINGO && stage == 1 && petMood == Pet.Mood.READY;
+        findViewById(R.id.textMascot).setVisibility(egg ? android.view.View.VISIBLE : android.view.View.GONE);
+        ImageView portrait = findViewById(R.id.imageMascot);
+        portrait.setVisibility(egg ? android.view.View.GONE : android.view.View.VISIBLE);
+        if (!egg) pet.show(portrait, petMood);
+        int name = pet.label;
+        if (egg) name = R.string.mascot_egg;
+        else if (pet == Pet.PINGO && stage > 1) {
+            name = stage == 2 ? R.string.mascot_small : R.string.mascot_big;
+        }
+        ((TextView) findViewById(R.id.textMascotName)).setText(name);
+        TextView mood = findViewById(R.id.textPetMood);
+        mood.setText(petMood.label);
+        mood.setVisibility(petMood == Pet.Mood.READY ? android.view.View.GONE : android.view.View.VISIBLE);
+    }
     private void openTimer(String name, int seconds, boolean free) {
         Intent intent = new Intent(this, TimerActivity.class);
         intent.putExtra(EXTRA_ACTIVITY_NAME, name);
@@ -81,13 +154,7 @@ public class MainActivity extends LocalizedActivity {
     }
     private void refreshAdventure() {
         int stars = progress.stars(), stage = ProgressRules.stage(stars);
-        TextView mascot = findViewById(R.id.textMascot);
-        mascot.setText("🥚");
-        mascot.setVisibility(stage == 1 ? android.view.View.VISIBLE : android.view.View.GONE);
-        findViewById(R.id.imageMascot).setVisibility(stage == 1 ? android.view.View.GONE : android.view.View.VISIBLE);
-        findViewById(R.id.imageMascot).setContentDescription(getString(stage == 2 ? R.string.mascot_small : R.string.mascot_big));
-        mascot.setContentDescription(getString(stage == 1 ? R.string.mascot_egg : stage == 2 ? R.string.mascot_small : R.string.mascot_big));
-        ((TextView)findViewById(R.id.textMascotName)).setText(stage == 1 ? R.string.mascot_egg : stage == 2 ? R.string.mascot_small : R.string.mascot_big);
+        refreshPet(stage);
         ((TextView)findViewById(R.id.textStars)).setText(getString(R.string.stars_summary, stars, ProgressRules.xp(stars)));
         ((TextView)findViewById(R.id.textLevel)).setText(getString(R.string.level_summary, ProgressRules.level(stars), ProgressRules.levelProgress(stars)));
         ((ProgressBar)findViewById(R.id.levelProgress)).setProgress(ProgressRules.levelProgress(stars));

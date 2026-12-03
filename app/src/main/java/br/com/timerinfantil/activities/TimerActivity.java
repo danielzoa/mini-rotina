@@ -8,13 +8,14 @@ import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import br.com.timerinfantil.rewards.ProgressStore;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import br.com.timerinfantil.R;
+import br.com.timerinfantil.rewards.ProgressStore;
 
 public class TimerActivity extends LocalizedActivity {
     private static final long SLEEP_ANSWER_TIMEOUT_MS = 5 * 60 * 1000L;
@@ -49,6 +50,8 @@ public class TimerActivity extends LocalizedActivity {
 
         bindViews();
         readActivityData();
+        Pet.selected(this).show(findViewById(R.id.imageTimerMascot),
+                sleepActivity ? Pet.Mood.SLEEPY : Pet.Mood.READY);
         setupButtons();
         sessionId = savedInstanceState == null ? null : savedInstanceState.getString("session");
         if (sessionId == null) {
@@ -67,8 +70,10 @@ public class TimerActivity extends LocalizedActivity {
             sleepElapsedMillis = savedInstanceState.getLong("sleepElapsedMillis");
             sleepAnswerDeadline = savedInstanceState.getLong("sleepAnswerDeadline");
             remainingMillis = savedInstanceState.getLong("remaining", totalMillis);
-            if (!isPaused && !completed && !awaitingConfirmation) remainingMillis = Math.max(0L, Math.min(totalMillis,
-                savedInstanceState.getLong("deadline") - SystemClock.elapsedRealtime()));
+            deadline = savedInstanceState.getLong("deadline");
+            if (!isPaused && !completed && !awaitingConfirmation) {
+                remainingMillis = Math.max(0L, Math.min(totalMillis, deadline - SystemClock.elapsedRealtime()));
+            }
         }
         updateScreen();
         if (sleepActivity && completed) showSleepResult();
@@ -109,8 +114,9 @@ public class TimerActivity extends LocalizedActivity {
 
     @Override
     protected void onDestroy() {
-        super.onDestroy();
+        sleepHandler.removeCallbacks(sleepTimeout);
         stopTimer();
+        super.onDestroy();
     }
 
     private void bindViews() {
@@ -172,12 +178,7 @@ public class TimerActivity extends LocalizedActivity {
             startTimer();
         });
 
-        findViewById(R.id.buttonBackHome).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                finish();
-            }
-        });
+        findViewById(R.id.buttonBackHome).setOnClickListener(view -> finish());
     }
 
     // CountDownTimer e nativo do Android e consome pouco para este fluxo simples.
@@ -234,7 +235,7 @@ public class TimerActivity extends LocalizedActivity {
         int minutes = seconds / 60;
         int secondsOnly = seconds % 60;
 
-        timeText.setText(String.format("%02d:%02d", minutes, secondsOnly));
+        timeText.setText(String.format(java.util.Locale.ROOT, "%02d:%02d", minutes, secondsOnly));
 
         int progress = 100;
         if (totalMillis > 0) {
@@ -253,7 +254,8 @@ public class TimerActivity extends LocalizedActivity {
             showCompletion();
         } else {
             awaitingConfirmation = true;
-            if (sleepActivity) sleepAnswerDeadline = SystemClock.elapsedRealtime() + SLEEP_ANSWER_TIMEOUT_MS;
+            // A delayed callback or recreated screen must use the original end of the interval.
+            if (sleepActivity) sleepAnswerDeadline = deadline + SLEEP_ANSWER_TIMEOUT_MS;
             showConfirmation();
             if (sleepActivity) scheduleSleepTimeout();
         }
@@ -296,11 +298,20 @@ public class TimerActivity extends LocalizedActivity {
 
     private void playLullaby() {
         if (lullaby != null) return;
-        lullaby = MediaPlayer.create(this, R.raw.lullaby);
-        if (lullaby != null) {
+        try {
+            lullaby = MediaPlayer.create(this, R.raw.lullaby);
+            if (lullaby == null) return;
+            lullaby.setOnErrorListener((player, what, extra) -> {
+                if (player == lullaby) stopLullaby();
+                return true;
+            });
             lullaby.setLooping(true);
             lullaby.setVolume(0.25f, 0.25f);
             lullaby.start();
+        } catch (RuntimeException error) {
+            // The visual timer still works when the device cannot open its audio output.
+            stopLullaby();
+            Log.w("PetHour", "Lullaby unavailable", error);
         }
     }
 
@@ -318,15 +329,16 @@ public class TimerActivity extends LocalizedActivity {
 
     // Volume baixo sinaliza o fim do timer sem assustar a crianca.
     private void playSoftAlarm() {
-        final ToneGenerator toneGenerator = new ToneGenerator(AudioManager.STREAM_MUSIC, 45);
-        toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP2, 500);
-
-        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                toneGenerator.release();
+        try {
+            ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 45);
+            try {
+                tone.startTone(ToneGenerator.TONE_PROP_BEEP2, 500);
+            } finally {
+                new Handler(Looper.getMainLooper()).postDelayed(tone::release, 700);
             }
-        }, 700);
+        } catch (RuntimeException error) {
+            Log.w("PetHour", "Timer tone unavailable", error);
+        }
     }
 
     // Uma estrela por conclusao e suficiente para reforco positivo no MVP.

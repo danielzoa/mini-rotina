@@ -31,7 +31,7 @@
   <string name="mascot_egg">Pingo • Magic egg</string>
   <string name="mascot_small">Pingo • Little dragon</string>
   <string name="mascot_big">Pingo • Adventurer dragon</string>
-  <string name="stars_summary">⭐ %1$d stars  •  %2$d XP</string>
+  <string name="stars_summary">⭐ Stars: %1$d  •  %2$d XP</string>
   <string name="level_summary">Level %1$d  •  %2$d / 50 XP</string>
   <string name="mission_done">🌈 You explored %1$d adventures today!</string>
   <string name="mission_progress">🌈 Today’s exploration: %1$d of 3 (optional)</string>
@@ -68,4 +68,17 @@
   <string name="sleep_yes">Yes</string>
   <string name="sleep_no">No</string>
   <string name="sleep_elapsed">Bedtime routine duration</string>
+  <string name="pet_pingo">Pingo</string>
+  <string name="pet_lilac">Lilac dragon</string>
+  <string name="pet_tiger">Tiger cub</string>
+  <string name="pet_lion">Lion cub</string>
+  <string name="pet_blue_wolf">Blue wolf pup</string>
+  <string name="pet_caramel_wolf">Caramel wolf pup</string>
+  <string name="pet_choose">Choose a pet</string>
+  <string name="pet_feelings">Pet feelings</string>
+  <string name="pet_mood_ready">Happy</string>
+  <string name="pet_mood_affection">Cuddles</string>
+  <string name="pet_mood_sad">Sad</string>
+  <string name="pet_mood_sleepy">Sleepy</string>
+  <string name="pet_description">%1$s, %2$s</string>
 </resources>
