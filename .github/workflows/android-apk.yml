@@ -23,9 +23,9 @@ jobs:
       - run: ./gradlew --no-daemon :app:assemblePreview :app:assembleDebugAndroidTest :app:lintDebug
       - name: Verificar regras de progressão
         run: |
-          mkdir -p /tmp/mini-rotina-tests
-          javac -d /tmp/mini-rotina-tests app/src/main/java/br/com/timerinfantil/rewards/ProgressRules.java tests/ProgressRulesTest.java
-          java -cp /tmp/mini-rotina-tests ProgressRulesTest
+          mkdir -p /tmp/pet-hour-tests
+          javac -d /tmp/pet-hour-tests app/src/main/java/br/com/timerinfantil/rewards/ProgressRules.java tests/ProgressRulesTest.java
+          java -cp /tmp/pet-hour-tests ProgressRulesTest
       - name: Permitir aceleração do emulador
         run: sudo chown "$(id -un)" /dev/kvm
       - name: Validar a prévia em um emulador dedicado
@@ -41,6 +41,6 @@ jobs:
             python3 tests/run_android_smoke.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: mini-rotina-preview-apk
+          name: pet-hour-preview-apk
           path: app/build/outputs/apk/preview/app-preview.apk
           if-no-files-found: error

@@ -1,4 +1,4 @@
-# Mini Rotina — oportunidade e próximos marcos
+# Pet Hour — oportunidade e próximos marcos
 
 Pequenas aventuras do dia. Uma experiência infantil acolhedora, com ferramentas práticas para a rotina familiar.
 
@@ -6,7 +6,7 @@ Criado por Daniel Dornelles Avramidis, desenvolvedor independente brasileiro. At
 
 ## A proposta
 
-Escovar os dentes, preparar-se para a escola, ler e brincar fazem parte do dia. O Mini Rotina propõe transformar essas atividades em passos visuais claros, com temporizadores e incentivo gentil. A evolução do Pingo dá uma identidade própria à experiência.
+Escovar os dentes, preparar-se para a escola, ler e brincar fazem parte do dia. O Pet Hour propõe transformar essas atividades em passos visuais claros, com temporizadores e incentivo gentil. A evolução do Pingo dá uma identidade própria à experiência.
 
 Para a criança, o objetivo de produto é saber o que vem agora e acompanhar o tempo. Para o responsável, a próxima entrega é organizar ordem e duração das atividades. A brincadeira livre integra a proposta com feedback leve.
 
@@ -41,6 +41,6 @@ Para conversar, [abra uma issue no repositório](https://github.com/danielzoa/mi
 
 ## Identidade e materiais
 
-![Propaganda conceitual do Mini Rotina](images/mini-rotina-propaganda-referencias.png)
+<img src="../../app/src/main/res/drawable-nodpi/pingo.png" alt="Pingo, o dragão mascote do Pet Hour" width="280">
 
-A propaganda foi criada com ImageGen a partir de referências fornecidas pelo criador. Mostra conceitos para a próxima evolução visual. A [direção visual](DIRECAO-VISUAL.md) descreve como conectá-los à implementação.
+Pingo é o mascote ilustrado da prévia Android. A [direção visual](DIRECAO-VISUAL.md) descreve como a identidade do Pet Hour se aplica às próximas telas.
