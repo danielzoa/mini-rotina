@@ -6,9 +6,9 @@ From brushing teeth to bedtime, Pet Hour shows kids what comes next and how much
 
 [Download the Android preview](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Build locally](#run-locally) · [Contribute](CONTRIBUTING.md)
 
-<img src="docs/marketing/images/android-timer-2-1-en.png" alt="Pet Hour's circular timer awaiting confirmation" width="240"> <img src="docs/marketing/images/android-parents-2-1-en.png" alt="Caregiver screen for arranging activities and adjusting their duration" width="240">
+<img src="docs/marketing/images/android-parents-2-1-en.png" alt="Caregiver screen for arranging activities and adjusting their duration" width="240">
 
-*Screenshots from the Android 2.1 preview.*
+*Caregiver settings in the Android 2.1 preview.*
 
 ## What families can do today
 
@@ -46,13 +46,13 @@ The Android home screen includes brushing teeth, school, tidying the room, homew
 ## Run locally
 
 ```bash
-git clone https://github.com/danielzoa/mini-rotina.git
-cd mini-rotina
+git clone https://github.com/danielzoa/mini-rotina.git pet-hour
+cd pet-hour
 ```
 
 ### Windows
 
-Use Windows with a .NET SDK that supports `net10.0-windows`.
+Use Windows with a .NET SDK that supports `net10.0-windows`. The publish command produces `PetHour.exe`.
 
 ```powershell
 dotnet run --project windows/TimerInfantilWindows/TimerInfantilWindows.csproj
