@@ -31,7 +31,7 @@
   <string name="mascot_egg">Pingo • Ovinho mágico</string>
   <string name="mascot_small">Pingo • Dragãozinho</string>
   <string name="mascot_big">Pingo • Dragão aventureiro</string>
-  <string name="stars_summary">⭐ %1$d estrelas  •  %2$d XP</string>
+  <string name="stars_summary">⭐ Estrelas: %1$d  •  %2$d XP</string>
   <string name="level_summary">Nível %1$d  •  %2$d / 50 XP</string>
   <string name="mission_done">🌈 Você explorou %1$d aventuras hoje!</string>
   <string name="mission_progress">🌈 Exploração de hoje: %1$d de 3 (opcional)</string>
@@ -64,4 +64,22 @@
   <string name="confirm_done">Terminei</string>
   <string name="reward_error">Não foi possível registrar. Volte e tente uma nova atividade.</string>
   <string name="session_error">Não foi possível iniciar o timer. Confira o espaço disponível e tente novamente.</string>
+  <string name="sleep_question">A criança já dormiu?</string>
+  <string name="sleep_yes">Sim</string>
+  <string name="sleep_no">Não</string>
+  <string name="sleep_elapsed">Tempo da rotina de sono</string>
+  <string name="pet_pingo">Pingo</string>
+  <string name="pet_lilac">Dragão lilás</string>
+  <string name="pet_tiger">Tigrinho</string>
+  <string name="pet_lion">Leãozinho</string>
+  <string name="pet_blue_wolf">Lobinho azul</string>
+  <string name="pet_caramel_wolf">Lobinho caramelo</string>
+  <string name="pet_choose">Escolher pet</string>
+  <string name="pet_feelings">Sentimentos do pet</string>
+  <string name="pet_mood_ready">Feliz</string>
+  <string name="pet_mood_affection">Carinho</string>
+  <string name="pet_affection_reaction">💛 Que carinho gostoso!</string>
+  <string name="pet_mood_sad">Triste</string>
+  <string name="pet_mood_sleepy">Soninho</string>
+  <string name="pet_description">%1$s, %2$s</string>
 </resources>

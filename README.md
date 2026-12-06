@@ -1,14 +1,12 @@
 # Pet Hour
 
+![Pet Hour storybook cover. Pingo waves from a window with an open book as the moon rises.](docs/marketing/images/pet-hour-storybook.webp)
+
 **A daily routine kids can follow.**
 
 From brushing teeth to bedtime, Pet Hour shows kids what comes next and how much time is left. Caregivers can adjust the order and length of activities, and kids get gentle encouragement along the way.
 
-[Download the Android preview](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Build locally](#run-locally) · [Contribute](CONTRIBUTING.md)
-
-<img src="docs/marketing/images/android-timer-2-1-en.png" alt="Pet Hour's circular timer awaiting confirmation" width="240"> <img src="docs/marketing/images/android-parents-2-1-en.png" alt="Caregiver screen for arranging activities and adjusting their duration" width="240">
-
-*Screenshots from the Android 2.1 preview.*
+[Download the Android preview](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Guia em português](docs/marketing/OPORTUNIDADE.md) · [Build locally](#run-locally) · [Contribute](CONTRIBUTING.md)
 
 ## What families can do today
 
@@ -17,7 +15,24 @@ From brushing teeth to bedtime, Pet Hour shows kids what comes next and how much
 - Watch Pingo grow as progress builds. Free play ends with a friendly message.
 - Switch between English and Portuguese. Routines and progress are stored on the device.
 
-The next Android preview adds six selectable pets, a reaction when children tap their pet, and a bedtime routine with a lullaby and caregiver confirmation. [Follow development](https://github.com/danielzoa/mini-rotina/pull/7)
+## Meet the six companions
+
+In the Android 2.2 candidate, children can choose a pet and tap it for affection. These are the portraits used by the app.
+
+| Pingo | Lilac dragon | Tiger cub |
+|:---:|:---:|:---:|
+| <img src="app/src/main/res/drawable-nodpi/pingo.png" width="148" alt="Pingo, a smiling turquoise dragon"> | <img src="app/src/main/res/drawable-nodpi/pet_lilac.webp" width="148" alt="Lilac dragon"> | <img src="app/src/main/res/drawable-nodpi/pet_tiger.webp" width="148" alt="Tiger cub"> |
+| **Lion cub** | **Blue wolf pup** | **Caramel wolf pup** |
+| <img src="app/src/main/res/drawable-nodpi/pet_lion.webp" width="148" alt="Lion cub"> | <img src="app/src/main/res/drawable-nodpi/pet_blue_wolf.webp" width="148" alt="Blue wolf pup"> | <img src="app/src/main/res/drawable-nodpi/pet_caramel_wolf.webp" width="148" alt="Caramel wolf pup"> |
+
+## From setup to bedtime
+
+| Caregiver setup · public Android 2.1 preview | Bedtime · Android 2.2 candidate |
+|:---:|:---:|
+| <img src="docs/marketing/images/android-parents-2-1-en.png" alt="Caregiver settings showing the order and duration of activities" width="220"> | <img src="docs/marketing/images/android-sono-2-2.png" alt="Sleeping Pingo above the silent bedtime question in Portuguese" width="220"> |
+| Set reading time and move it earlier in the routine. | A lullaby plays. When the timer ends, the caregiver can finish or start another interval. |
+
+If the bedtime question goes unanswered for five minutes, the candidate stops the music and closes the timer. [Bedtime implementation and checks](docs/VALIDACAO-ANDROID.md)
 
 ## For families, partners, and investors
 
@@ -46,13 +61,13 @@ The Android home screen includes brushing teeth, school, tidying the room, homew
 ## Run locally
 
 ```bash
-git clone https://github.com/danielzoa/mini-rotina.git
-cd mini-rotina
+git clone https://github.com/danielzoa/mini-rotina.git pet-hour
+cd pet-hour
 ```
 
 ### Windows
 
-Use Windows with a .NET SDK that supports `net10.0-windows`.
+Use Windows with a .NET SDK that supports `net10.0-windows`. The publish command produces `PetHour.exe`.
 
 ```powershell
 dotnet run --project windows/TimerInfantilWindows/TimerInfantilWindows.csproj

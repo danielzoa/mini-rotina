@@ -1,29 +1,35 @@
-# Mini Rotina — oportunidade e próximos marcos
+# Pet Hour — oportunidade e próximos marcos
 
-Pequenas aventuras do dia. Uma experiência infantil acolhedora, com ferramentas práticas para a rotina familiar.
+**Da escovação ao soninho, um pequeno passo de cada vez.**
 
-Criado por Daniel Dornelles Avramidis, desenvolvedor independente brasileiro. Atualizado em 01/12/2026.
+O Pet Hour ajuda a criança a acompanhar o dia com atividades ilustradas, tempo visível e um companheiro que reage ao toque. A família pode ajustar a ordem e a duração das atividades para encaixá-las na própria rotina.
+
+Criado por Daniel Dornelles Avramidis, desenvolvedor independente brasileiro. Atualizado em 03/12/2026.
 
 ## A proposta
 
-Escovar os dentes, preparar-se para a escola, ler e brincar fazem parte do dia. O Mini Rotina propõe transformar essas atividades em passos visuais claros, com temporizadores e incentivo gentil. A evolução do Pingo dá uma identidade própria à experiência.
+Escovar os dentes, preparar-se para a escola, ler e brincar fazem parte do dia. O Pet Hour propõe transformar essas atividades em passos visuais claros, com temporizadores e incentivo gentil. A evolução do Pingo dá uma identidade própria à experiência.
 
-Para a criança, o objetivo de produto é saber o que vem agora e acompanhar o tempo. Para o responsável, a próxima entrega é organizar ordem e duração das atividades. A brincadeira livre integra a proposta com feedback leve.
+De manhã, a criança vê o que vem agora e acompanha o tempo pelo círculo na tela. O responsável já pode colocar a escovação antes da mochila e ajustar os minutos de cada atividade. Na brincadeira livre, a criança recebe uma mensagem carinhosa ao terminar.
+
+Na prévia 2.2 em validação, o dia também pode terminar com o Pingo em pose de soninho. Uma canção acompanha o tempo na tela, e o responsável confirma se a criança já dormiu. Na tela inicial, a criança pode escolher um de seis companheiros e tocar nele para dar carinho.
+
+[Experimentar a prévia pública para Android](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Conversar sobre um piloto com famílias](https://github.com/danielzoa/mini-rotina/issues/new)
 
 ## Evidência disponível
 
 - Código de versões nativas para Android e Windows publicado no repositório.
-- Prévia Android 2.1 com idiomas, rotinas locais editáveis, Pingo ilustrado e timer circular.
-- Prévia Android compilada localmente, com 15 verificações Java das regras de progressão e 39 verificações de regressão no emulador API 36.
-- Relato do criador de teste de um APK anterior, com feedback de que o visual melhorou e a experiência ainda precisava de mais funcionalidades.
+- Prévia Android 2.1.2 com idiomas, rotinas locais editáveis, Pingo ilustrado, timer circular e ajustes de acessibilidade.
+- Compilação, lint e testes da prévia pública registrados na [execução da integração contínua](https://github.com/danielzoa/mini-rotina/actions/runs/46946728358).
+- A próxima experiência em teste permite escolher um companheiro e ouvir uma canção de ninar enquanto o responsável acompanha a hora de dormir. [Desenvolvimento da próxima prévia](https://github.com/danielzoa/mini-rotina/pull/7)
 
 Esses resultados documentam o estágio técnico. Os próximos testes precisam medir utilidade, recorrência e disposição a pagar. Ainda não há métricas verificadas de clientes, receita ou retenção apresentadas neste projeto.
 
 ## Marcos para a próxima fase
 
 1. **Confiabilidade da prévia.** Validar idiomas, timer, pausa, retomada, recompensas e preservação de dados. Entregar um APK vinculado a um commit testado.
-2. **Valor para a família.** Implementar rotina local editável, ordem das atividades e área dos responsáveis. Validar se as famílias conseguem configurar e acompanhar o fluxo.
-3. **Identidade e acessibilidade.** Aplicar Pingo ilustrado, cartões de sequência e timer circular. Testar leitura, toque, fonte ampliada e navegação acessível.
+2. **Valor para a família.** Observar se um responsável consegue ajustar a ordem e a duração das atividades e se a criança encontra a próxima tarefa sem ajuda.
+3. **Identidade e acessibilidade.** Avaliar se os cartões, o Pingo e o timer circular continuam fáceis de entender com fonte ampliada, navegação por toque e leitor de tela.
 4. **Validação com famílias.** Definir um piloto consentido e medir conclusão da configuração, retorno ao uso, dificuldades e feedback dos responsáveis. Estabelecer metas depois de obter uma linha de base.
 5. **Modelo comercial.** Testar o interesse por recursos opcionais para adultos. Comparar compra única e assinatura conforme o valor contínuo que o produto conseguir entregar.
 
@@ -41,6 +47,6 @@ Para conversar, [abra uma issue no repositório](https://github.com/danielzoa/mi
 
 ## Identidade e materiais
 
-![Propaganda conceitual do Mini Rotina](images/mini-rotina-propaganda-referencias.png)
+![Capa ilustrada do Pet Hour com Pingo lendo ao anoitecer](images/pet-hour-storybook.webp)
 
-A propaganda foi criada com ImageGen a partir de referências fornecidas pelo criador. Mostra conceitos para a próxima evolução visual. A [direção visual](DIRECAO-VISUAL.md) descreve como conectá-los à implementação.
+Pingo é o mascote ilustrado da prévia Android. A [direção visual](DIRECAO-VISUAL.md) descreve como a identidade do Pet Hour se aplica às próximas telas.

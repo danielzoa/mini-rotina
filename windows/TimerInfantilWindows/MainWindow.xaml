@@ -7,7 +7,7 @@
         MinWidth="440"
         MinHeight="660"
         WindowStartupLocation="CenterScreen"
-        Icon="Assets/MiniRotina.ico"
+        Icon="Assets/PetHour.ico"
         Background="#FFF0F6"
         FontFamily="Segoe UI">
 
