@@ -6,13 +6,13 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>MiniRotina</AssemblyName>
+    <AssemblyName>PetHour</AssemblyName>
     <RootNamespace>TimerInfantilWindows</RootNamespace>
-    <ApplicationIcon>Assets\MiniRotina.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\PetHour.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\MiniRotina.ico" />
+    <Resource Include="Assets\PetHour.ico" />
   </ItemGroup>
 
 </Project>

@@ -14,7 +14,7 @@ Pelo terminal, quando o SDK estiver instalado:
 dotnet run --project windows\TimerInfantilWindows\TimerInfantilWindows.csproj
 ```
 
-## Como gerar um .exe
+## Como gerar o PetHour.exe
 
 ```powershell
 dotnet publish windows\TimerInfantilWindows\TimerInfantilWindows.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o Executavel

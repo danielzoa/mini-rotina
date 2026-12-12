@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for taking the time to improve mini-rotina.
+Thanks for taking the time to improve Pet Hour.
 
 ## Before you start
 

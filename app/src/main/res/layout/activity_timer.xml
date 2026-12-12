@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_soft"
+    android:id="@+id/timerSurface" android:background="@color/background_soft"
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="24dp">
@@ -10,9 +10,9 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:gravity="center_horizontal">
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/home_title" android:textColor="@color/royal" android:textSize="23sp" android:textStyle="bold" />
+        android:id="@+id/timerBrand" android:fontFamily="serif" android:text="@string/home_title" android:textColor="@color/royal" android:textSize="23sp" android:textStyle="bold" />
 
-    <ImageView android:layout_width="match_parent" android:layout_height="120dp" android:src="@drawable/pingo"
+    <ImageView android:id="@+id/imageTimerMascot" android:layout_width="match_parent" android:layout_height="144dp" android:src="@drawable/pingo"
         android:scaleType="fitCenter" android:contentDescription="@string/timer_mascot" />
 
     <TextView
@@ -24,19 +24,20 @@
         android:textSize="30sp"
         android:textStyle="bold" />
 
-    <FrameLayout android:layout_width="match_parent" android:layout_height="260dp" android:layout_marginTop="16dp">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="212dp" android:layout_marginTop="16dp">
         <ProgressBar android:id="@+id/progressTimer" style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="250dp" android:layout_height="250dp" android:layout_gravity="center"
+            android:layout_width="224dp" android:layout_height="224dp" android:layout_gravity="center"
             android:progressDrawable="@drawable/progress_circle" android:importantForAccessibility="no" />
         <TextView android:id="@+id/textTimerTime" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:gravity="center" android:textColor="@color/text_primary" android:textSize="48sp" android:textStyle="bold" />
+            android:gravity="center" android:textColor="@color/text_primary" android:textSize="44sp" android:textStyle="bold" />
     </FrameLayout>
 
     <TextView
         android:id="@+id/textTimerFeedback"
+        android:accessibilityLiveRegion="polite"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="28dp"
+        android:layout_marginTop="12dp"
         android:gravity="center"
         android:minHeight="64dp"
         android:text="@string/timer_feedback_start"
@@ -48,6 +49,13 @@
         style="@style/PrimaryActionButton"
         android:layout_marginTop="20dp"
         android:text="@string/action_pause" />
+
+    <Button
+        android:id="@+id/buttonSleepNotYet"
+        style="@style/SecondaryActionButton"
+        android:layout_marginTop="12dp"
+        android:visibility="gone"
+        android:text="@string/sleep_no" />
 
     <Button
         android:id="@+id/buttonBackHome"

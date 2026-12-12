@@ -1,4 +1,4 @@
-# Mini Rotina 2.0 — prévia de aventuras
+# Pet Hour 2.0 — prévia de aventuras
 
 Base: redesenho Android anterior. Windows inalterado.
 - XP: 10 por estrela; nível a cada 5 estrelas. Mantém saldo anterior.
@@ -10,9 +10,9 @@ Base: redesenho Android anterior. Windows inalterado.
 
 ## Teste das regras (JDK)
 ```sh
-mkdir -p /tmp/mini-rotina-tests
-javac -d /tmp/mini-rotina-tests app/src/main/java/br/com/timerinfantil/rewards/ProgressRules.java tests/ProgressRulesTest.java
-java -cp /tmp/mini-rotina-tests ProgressRulesTest
+mkdir -p /tmp/pet-hour-tests
+javac -d /tmp/pet-hour-tests app/src/main/java/br/com/timerinfantil/rewards/ProgressRules.java tests/ProgressRulesTest.java
+java -cp /tmp/pet-hour-tests ProgressRulesTest
 ```
 ## Checklist de aparelho (pendente)
 - Instalar com mesma assinatura e verificar saldo antigo.

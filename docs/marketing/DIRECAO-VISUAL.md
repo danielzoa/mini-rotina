@@ -1,4 +1,4 @@
-# Direção visual do Mini Rotina
+# Direção visual do Pet Hour
 
 Atualizada em 01/12/2026 a partir das duas referências fornecidas por Daniel nesta conversa. As referências mostram uma visão ilustrativa do produto. Este documento orienta a propaganda e a implementação das próximas telas.
 
@@ -19,19 +19,19 @@ Fundo creme, texto azul-marinho, cartões azul-violeta, ações em coral e detal
 | Brincadeira na sequência | Etapa 3, sugestão de atividade livre | Preservar feedback leve e ausência de recompensa por desempenho na brincadeira livre. |
 | Idioma fácil de encontrar | Etapa 1, seleção português/inglês | Respeitar barras do sistema, salvar preferência e conferir as duas traduções nas telas novas. |
 
-O resumo semanal ilustrado na referência fica no roteiro futuro. Para adotá-lo, primeiro definir e persistir histórico de conclusões. O armazenamento atual de tarefas do dia não permite reconstruir uma semana. A porcentagem de 85% da imagem é um exemplo visual e não representa uso medido do Mini Rotina.
+O resumo semanal ilustrado na referência fica no roteiro futuro. Para adotá-lo, primeiro definir e persistir histórico de conclusões. O armazenamento atual de tarefas do dia não permite reconstruir uma semana. A porcentagem de 85% da imagem é um exemplo visual e não representa uso medido do Pet Hour.
 
 A oferta premium ilustrada fica para a etapa comercial, depois de validar área dos pais e rotinas. Os materiais atuais apresentam o projeto em desenvolvimento e convidam a conhecer seu GitHub.
 
 ## Peça de propaganda
 
-Mensagem principal — “Mini Rotina — Pequenas aventuras do dia”.
+Mensagem principal — “Pet Hour — Pequenas aventuras do dia”.
 
 Mensagem de apoio — “Uma coisinha de cada vez. Você consegue!”.
 
 Chamada — “Conheça o projeto no GitHub”.
 
-A nova peça apresenta Pingo e conceitos de sequência e timer circular. A legenda identifica os recursos em desenvolvimento. Na galeria do README, usar a captura real já disponível para demonstrar o estágio atual.
+A proposta de peça apresenta Pingo e conceitos de sequência e timer circular. A legenda deve identificar os recursos em desenvolvimento. O README mostra a captura da área dos responsáveis na prévia Android.
 
 ## Execução para Terra e Sol
 
