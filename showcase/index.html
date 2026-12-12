@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pet Hour • Uma tarefa de cada vez</title>
+<meta name="description" content="Conheça o Pingo e experimente uma rotina infantil com pets, tempo visual e uma pausa para o soninho.">
+<meta name="theme-color" content="#fff8e9"><link rel="icon" href="pingo.webp"><link rel="stylesheet" href="book.css"><script src="play.js" defer></script>
+</head><body id="inicio">
+<header><a class="logo" href="#inicio"><img src="pingo.webp" alt="">Pet Hour</a>
+<nav><a href="#turma">Os pets</a><a href="#rotina">Como funciona</a><a href="#piloto">Investidores</a></nav>
+<button class="dark" data-play>Testar agora <span>↗</span></button></header>
+<main>
+<section class="hero">
+<div class="copy"><div class="tag"><i></i> ROTINA INFANTIL</div>
+<h1>A rotina vira<br><em>aventura.</em></h1>
+<p>Da escova de dentes à hora de dormir, um pet acompanha cada tarefa e mostra quanto tempo falta.</p>
+<div class="actions"><button data-play><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M4 3Q4 1 6 2L18 9Q20 10 18 11L6 18Q4 19 4 17Z"/></svg> Experimentar</button><a href="#turma">Conhecer os pets ↓</a></div>
+</div><div class="art"><img src="vale.webp" fetchpriority="high" alt="Pingo e Tigrinho acenam ao lado de um despertador vermelho no vale ensolarado."></div>
+</section>
+<section id="turma">
+<div class="wrap">
+<div class="tag"><i></i> A TURMA DO PET HOUR</div>
+<h2>Quem vai com você?</h2>
+<p>Escolha um amigo para a próxima aventura.</p>
+<div id="pets" role="group" aria-label="Escolher pet"></div>
+<div id="studio">
+<button id="hug" aria-label="Fazer carinho"><img id="portrait" src="pingo.webp" alt="Pingo feliz"></button>
+<div><h3 id="name">Pingo</h3><p id="story"></p>
+<div id="moods" role="group" aria-label="Expressão"></div>
+<p id="response" role="status"></p>
+<button class="dark" data-play id="go">Brincar com Pingo</button></div>
+</div></div>
+</section>
+<section id="rotina" class="wrap">
+<div class="tag"><i></i> COMO FUNCIONA</div>
+<h2>Uma tarefa de cada vez.</h2>
+<div class="steps">
+<article><b>01</b><h3>A família escolhe</h3><p>O responsável organiza as atividades e ajusta o tempo de cada uma. A criança escolhe quem vai acompanhá-la.</p></article>
+<article><b>02</b><h3>O pet acompanha</h3><p>O círculo mostra o tempo que falta. Dá para pausar, respirar e continuar. Ao terminar, a criança confirma a tarefa.</p></article>
+<article><b>03</b><h3>O dia desacelera</h3><p>No soninho, o pet se enrosca e a tela escurece. No Android, uma canção acompanha a hora de dormir, sem alarme no fim.</p></article></div>
+<button data-play>Simular uma rotina <span>→</span></button>
+</section>
+<section id="piloto"><div class="wrap">
+<div class="tag"><i></i> PARA INVESTIDORES</div>
+<h2>Uma pergunta para sete noites.</h2>
+<p class="lead">Quando a criança vê o próximo passo e o tempo que falta, a família precisa repetir menos lembretes?</p>
+<details open><summary>O que já dá para demonstrar</summary><p>A prévia Android 2.1.2 traz tarefas com tempo ajustável, estrelas e rotinas locais em português e inglês. A versão 2.2 em revisão reúne seis pets, quatro expressões e soninho. A demonstração deste site é uma simulação curta e silenciosa.</p></details>
+<details><summary>Como testar com famílias</summary><p>Proposta de piloto com 10 famílias. Nas duas primeiras noites, o responsável conta os lembretes sem o app. Nas cinco seguintes, repete a mesma rotina com o Pet Hour. Vamos comparar os lembretes por tarefa e registrar quantas famílias voltam na última noite. Sem nomes, fotos ou gravações das crianças.</p></details>
+<details><summary>Hipótese de receita e parceria</summary><p>Manter a rotina básica gratuita e testar, com os adultos, interesse em uma compra única de coleções de cenários e histórias. Buscamos um parceiro para organizar o piloto e avaliar acessibilidade. Preço, adesão e receita ainda precisam ser validados.</p></details>
+<button id="print">Salvar apresentação em PDF <span>↓</span></button>
+</div></section>
+</main>
+<footer><a class="logo" href="#inicio"><img src="pingo.webp" alt="">Pet Hour</a><a href="#piloto">Investidores</a><a href="#inicio">Voltar ao topo ↑</a></footer>
+<dialog aria-labelledby="task"><form method="dialog"><button aria-label="Fechar" id="exit">×</button></form>
+<small>DEMONSTRAÇÃO • SEM ÁUDIO</small><h3 id="task"></h3><p id="stage"></p>
+<div id="ring"><img id="friend" alt=""></div><strong id="time"></strong><p id="hint" role="status"></p>
+<button id="next"></button><button id="skip">Concluir agora</button>
+</dialog></body></html>

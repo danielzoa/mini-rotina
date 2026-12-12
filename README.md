@@ -4,6 +4,10 @@
 
 **A daily routine kids can follow.**
 
+[Guia da versão 2.2 e galeria das 24 poses](docs/marketing/PET-HOUR-22.md) · [Interactive demo source](showcase/)
+
+Open `showcase/index.html` locally. The demo runs offline with three 10-second tasks and no audio. The Android candidate includes four illustrated states per companion and a dark bedtime palette.
+
 From brushing teeth to bedtime, Pet Hour shows kids what comes next and how much time is left. Caregivers can adjust the order and length of activities, and kids get gentle encouragement along the way.
 
 [Download the Android preview](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Guia em português](docs/marketing/OPORTUNIDADE.md) · [Build locally](#run-locally) · [Contribute](CONTRIBUTING.md)
@@ -27,7 +31,7 @@ In the Android 2.2 candidate, children can choose a pet and tap it for affection
 
 ## From setup to bedtime
 
-| Caregiver setup · public Android 2.1 preview | Bedtime · Android 2.2 candidate |
+| Caregiver setup · public Android 2.1 preview | Bedtime · earlier 2.2 layout, before the dark palette |
 |:---:|:---:|
 | <img src="docs/marketing/images/android-parents-2-1-en.png" alt="Caregiver settings showing the order and duration of activities" width="220"> | <img src="docs/marketing/images/android-sono-2-2.png" alt="Sleeping Pingo above the silent bedtime question in Portuguese" width="220"> |
 | Set reading time and move it earlier in the routine. | A lullaby plays. When the timer ends, the caregiver can finish or start another interval. |
