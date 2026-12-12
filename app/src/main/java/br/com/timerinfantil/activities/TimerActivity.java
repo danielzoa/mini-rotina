@@ -52,6 +52,7 @@ public class TimerActivity extends LocalizedActivity {
         readActivityData();
         Pet.selected(this).show(findViewById(R.id.imageTimerMascot),
                 sleepActivity ? Pet.Mood.SLEEPY : Pet.Mood.READY);
+        if (sleepActivity) applyBedtimePalette();
         setupButtons();
         sessionId = savedInstanceState == null ? null : savedInstanceState.getString("session");
         if (sessionId == null) {
@@ -117,6 +118,19 @@ public class TimerActivity extends LocalizedActivity {
         sleepHandler.removeCallbacks(sleepTimeout);
         stopTimer();
         super.onDestroy();
+    }
+
+    private void applyBedtimePalette() {
+        int sky = getColor(R.color.bedtime_sky);
+        int cream = getColor(R.color.bedtime_text);
+        findViewById(R.id.timerSurface).setBackgroundColor(sky);
+        ((TextView) findViewById(R.id.timerBrand)).setTextColor(cream);
+        activityNameText.setTextColor(cream);
+        feedbackText.setTextColor(cream);
+        timeText.setTextColor(cream);
+        progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.activity_yellow)));
+        progressBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.bedtime_track)));
+        pauseButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.activity_yellow)));
     }
 
     private void bindViews() {

@@ -238,6 +238,17 @@ public class SmokeInstrumentation extends Instrumentation {
             home = launch(MainActivity.class, 1, false);
             check(home.findViewById(R.id.imageMascot).getContentDescription().toString()
                     .startsWith("Tigrinho"), "Selected pet persists on reopening");
+            for (String pet : new String[]{"Dragão lilás", "Tigrinho", "Leãozinho", "Lobinho azul", "Lobinho caramelo"}) {
+                chooseDialogItem(home, R.id.buttonChoosePet, pet);
+                android.widget.ImageView portrait = home.findViewById(R.id.imageMascot);
+                java.util.Set<android.graphics.Bitmap> poses = new java.util.HashSet<>();
+                for (String mood : new String[]{"Feliz", "Carinho", "Triste", "Soninho"}) {
+                    chooseDialogItem(home, R.id.buttonPetMood, mood);
+                    check((pet + ", " + mood).contentEquals(portrait.getContentDescription())
+                            && poses.add(((android.graphics.drawable.BitmapDrawable) portrait.getDrawable()).getBitmap()),
+                            "Distinct pose and label for " + pet + " / " + mood);
+                }
+            }
             chooseDialogItem(home, R.id.buttonChoosePet, "Pingo");
             chooseDialogItem(home, R.id.buttonPetMood, "Carinho");
             CharSequence affection = home.findViewById(R.id.imageMascot).getContentDescription();

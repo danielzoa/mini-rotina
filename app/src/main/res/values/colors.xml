@@ -1,24 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background_soft">#FFF9F1</color>
-    <color name="text_primary">#242D68</color>
-    <color name="text_secondary">#535B79</color>
-    <color name="royal">#4A66D9</color>
-    <color name="coral">#F46F61</color>
+    <color name="background_soft">#FFF8E9</color>
+    <color name="text_primary">#173550</color>
+    <color name="text_secondary">#465D70</color>
+    <color name="royal">#095D56</color>
+    <color name="coral">#FF946E</color>
     <color name="card">#FFFFFF</color>
     <color name="white">#FFFFFF</color>
 
     <color name="activity_mint">#8BD8C7</color>
     <color name="activity_blue">#8FC7F7</color>
-    <color name="activity_yellow">#F7D77E</color>
+    <color name="activity_yellow">#FFCE63</color>
     <color name="activity_lilac">#C7B7F2</color>
     <color name="activity_green">#A8D98B</color>
     <color name="activity_night">#8FA3C7</color>
     <color name="activity_pink">#F5A8B8</color>
 
-    <color name="button_primary">#F46F61</color>
-    <color name="button_primary_text">#192049</color>
-    <color name="button_secondary">#D7EEF5</color>
-    <color name="progress_background">#D7EEF5</color>
-    <color name="progress_fill">#4A66D9</color>
+    <color name="button_primary">#FF946E</color>
+    <color name="button_primary_text">#132B41</color>
+    <color name="button_secondary">#DAF0E9</color>
+    <color name="progress_background">#DAF0E9</color>
+    <color name="progress_fill">#095D56</color>
+    <color name="bedtime_sky">#172B46</color>
+    <color name="bedtime_text">#FFF4D9</color>
+    <color name="bedtime_track">#405674</color>
 </resources>

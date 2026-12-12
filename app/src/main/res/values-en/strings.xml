@@ -17,10 +17,10 @@
   <string name="action_pause">Pause</string>
   <string name="action_back_home">Back</string>
   <string name="home_title">Pet Hour ✦</string>
-  <string name="greeting">Hello, little adventurer!</string>
-  <string name="encouragement">One little thing at a time. You can do it!</string>
+  <string name="greeting">One task at a time.</string>
+  <string name="encouragement">Tap your pet to show affection.</string>
   <string name="mascot_description">Pingo, your routine buddy</string>
-  <string name="next_heading">AN IDEA FOR YOUR NEXT ADVENTURE</string>
+  <string name="next_heading">UP NEXT</string>
   <string name="action_start">Start</string>
   <string name="achievements_button">🏅  My achievements</string>
   <string name="more_adventures">More adventures</string>
