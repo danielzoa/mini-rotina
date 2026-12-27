@@ -68,22 +68,31 @@ const google = async (change = {}, key, state) => {
   const claims = { email: 'mae@x.com', nonce: to.get('nonce'), ...change };
   const r = await fetch(base + '/login/google', { method: 'POST', redirect: 'manual', headers: { cookie: start.headers.get('set-cookie').split(';')[0] },
     body: new URLSearchParams({ state: state || to.get('state'), id_token: idToken(claims, key) }) });
-  return new URL(r.headers.get('location')).hash.slice(1);
+  const ticket = r.headers.getSetCookie().find(c => c.startsWith('__Host-ticket=')), hash = new URL(r.headers.get('location')).hash.slice(1);
+  if (ticket) { assert.equal(hash, 'login', 'ticket fora do endereço'); assert.match(ticket, /HttpOnly; SameSite=Strict/); }
+  return ticket ? ticket.split(';')[0] : hash;
 };
 const fake = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
 for (const bad of [[{ aud: 'outro' }], [{ iss: 'https://mal.com' }], [{ exp: 1 }], [{ nonce: 'x' }], [{ email_verified: false }], [{}, fake], [{}, undefined, 'x']])
   assert.equal(await google(...bad), 'login-erro');
-const ticketOf = async (...a) => (await google(...a)).replace('login=', '');
+const ticketOf = async (...a) => (await google(...a)).replace('__Host-ticket=', '');
 let t = await ticketOf();
 assert.equal((await call('/login/finish', '', { ticket: t })).needsFamily, true);
 const M = (await call('/family', '', { child: 'Bia', ticket: t })).token;
-await call('/family', '', { child: 'Bia', ticket: t }, 401); // ticket usado
+await call('/family', '', { child: 'Bia', ticket: t }, 422); // ticket usado
 const M2 = (await call('/login/finish', '', { ticket: await ticketOf() })).token; // outro celular, mesma família
 assert.equal((await call('/state', M2)).child, 'Bia'); assert.deepEqual((await call('/state', M)).emails, ['mae@x.com']);
 await call('/login/finish', B, { ticket: await ticketOf() }, 409); // não troca de família em silêncio
-await call('/login/email', '', { idToken: 'tok-novo' }, 403); await call('/login/email', '', { idToken: 'ruim' }, 401);
-assert.equal((await call('/login/finish', B, { ticket: (await call('/login/email', '', { idToken: 'tok-ok' })).ticket })).linked, true);
-assert.deepEqual((await call('/state', B)).emails, ['pai@x.com']); // família criada por código foi mantida
+await call('/login/email', '', { idToken: 'tok-novo' }, 403); await call('/login/email', '', { idToken: 'ruim' }, 422);
+const pai = (await call('/login/email', '', { idToken: 'tok-ok' })).ticket;
+assert.equal((await call('/login/finish', B, { ticket: pai })).confirm, true);
+assert.deepEqual((await call('/state', B)).emails, [], 'nada é ligado sem confirmação');
+assert.equal((await call('/login/finish', B, { ticket: pai, link: true })).linked, true);
+const invite = (await call('/code', B, { role: 'parent' })).code;
+await call('/join', '', { code: invite, role: 'parent', ticket: 'vencido' }, 422);
+await call('/join', '', { code: invite, role: 'parent', ticket: await ticketOf() }, 409); // email de outra família
+await call('/join', '', { code: invite, role: 'parent', ticket: await ticketOf({ email: 'tia@x.com' }) }); // o convite sobreviveu aos dois erros
+assert.deepEqual((await call('/state', B)).emails, ['pai@x.com', 'tia@x.com']); // família criada por código foi mantida
 await call('/logout', M2, {}); await call('/state', M2, undefined, 401); await call('/state', M);
 await call('/family/delete', M, {});
 assert.equal((await call('/login/finish', '', { ticket: await ticketOf() })).needsFamily, true, 'apagar a família solta o email');
@@ -91,7 +100,7 @@ console.log('Login OK');
 
 // --- Tela
 const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'pt-BR' }), errors = [];
-page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/40[014]/.test(m.text()) && errors.push(m.text()));
+page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/40[014]|422/.test(m.text()) && errors.push(m.text()));
 await page.route('https://pet-hour-studio.pages.dev/*', r => r.fulfill({ path: art + new URL(r.request().url()).pathname.slice(1), headers: { 'access-control-allow-origin': '*' } }));
 const shot = n => page.waitForTimeout(400).then(() => page.screenshot({ path: `${shots}/${n}.png`, fullPage: !n.startsWith('editor') }));
 // O navegador não deixa interceptar o destino de um redirecionamento: troca a ida ao Google por um formulário que já volta.
@@ -129,6 +138,19 @@ await other.click('#emailForm [value=in]'); await other.waitForFunction(() => do
 verified = true; await other.click('#emailForm [value=in]'); await other.waitForSelector('#haveCode');
 await other.click('#haveCode');
 await other.fill('#code', await page.textContent('#parentCode')); await other.click('#join button'); await other.waitForSelector('#home:not([hidden])');
+// Família só por código: link de atacante não liga nada, e o login de verdade pede confirmação.
+const solo = await (await browser.newContext()).newPage(); solo.setDefaultTimeout(8000);
+const S = (await call('/family', '', { child: 'Ana' })).token, evil = await ticketOf({ email: 'mal@x.com' });
+await solo.goto(base); await solo.evaluate(t => localStorage.setItem('token', t), S);
+for (const hash of ['#login=' + evil, '#login']) {
+  await solo.goto('about:blank'); await solo.goto(base + '/' + hash); await solo.waitForSelector('#home:not([hidden])'); await solo.waitForTimeout(400);
+  assert.equal(await solo.evaluate(() => localStorage.token), S, 'login vencido não desconecta'); assert.deepEqual((await call('/state', S)).emails, []);
+}
+const [name, value] = (await google({ email: 'ana.pai@x.com' })).split('=');
+await solo.context().addCookies([{ name, value, url: 'https://localhost:8799', secure: true, httpOnly: true, sameSite: 'Strict' }]);
+await solo.goto('about:blank'); await solo.goto(base + '/#login'); await solo.waitForSelector('#linkBox:not([hidden])');
+assert.match(await solo.textContent('#linkText'), /ana\.pai@x\.com/); assert.deepEqual((await call('/state', S)).emails, []); await solo.setViewportSize({ width: 390, height: 844 }); await solo.screenshot({ path: shots + '/1d-ligar.png', fullPage: true });
+await solo.click('#linkYes'); await solo.waitForSelector('#home:not([hidden])'); assert.deepEqual((await call('/state', S)).emails, ['ana.pai@x.com']);
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'sem rolagem lateral');
 assert.deepEqual(errors, []); assert.equal((await call('/state', await page.evaluate(() => localStorage.token))).emails.join(), 'lia.mae@x.com,vo@x.com'); console.log('Tela OK');
 await browser.close(); await mf.dispose();
