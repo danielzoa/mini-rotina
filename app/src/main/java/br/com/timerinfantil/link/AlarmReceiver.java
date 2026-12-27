@@ -85,7 +85,7 @@ public final class AlarmReceiver extends BroadcastReceiver {
         manager.setAlarmClock(new AlarmManager.AlarmClockInfo(next, home), ring);
     }
 
-    private static Context localized(Context context) {
+    public static Context localized(Context context) {
         String language = context.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("language", "pt");
         Configuration configuration = new Configuration(context.getResources().getConfiguration());
         configuration.setLocale(Locale.forLanguageTag(language));
@@ -143,7 +143,9 @@ public final class AlarmReceiver extends BroadcastReceiver {
     }
 
     private static Intent timer(Context context, JSONObject alarm, int index) {
-        return new Intent(context, TimerActivity.class).setData(Uri.fromParts("alarm", alarm.optString("id"), null))
+        // A hora do toque deixa cada aviso único; sem ela o Android reabriria o timer já concluído de ontem.
+        return new Intent(context, TimerActivity.class)
+                .setData(Uri.fromParts("alarm", alarm.optString("id"), String.valueOf(System.currentTimeMillis())))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(MainActivity.EXTRA_ACTIVITY_NAME, LinkStore.name(index))
                 .putExtra("activity_label", LinkStore.labelResource(index))

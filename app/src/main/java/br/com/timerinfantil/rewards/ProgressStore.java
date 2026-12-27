@@ -22,11 +22,14 @@ public final class ProgressStore {
     }
     public Set<String> completedToday() { return tasks(today()); }
 
-    /** Only the current timer may award progress. Replaced sessions expire without a growing ledger. */
+    /** Each open timer may award progress once. Only the latest few stay open, so the ledger does not grow. */
     public String beginSession() {
         synchronized (ProgressStore.class) {
             String session = java.util.UUID.randomUUID().toString();
-            if (!prefs.edit().putString("active_session", session).commit()) {
+            java.util.List<String> open = openSessions();
+            open.add(session);
+            while (open.size() > 5) open.remove(0);
+            if (!prefs.edit().putString("open_sessions", android.text.TextUtils.join(",", open)).commit()) {
                 // The caller can return home and retry when storage is available.
                 return null;
             }
@@ -34,17 +37,24 @@ public final class ProgressStore {
         }
     }
 
+    private java.util.List<String> openSessions() {
+        return new java.util.ArrayList<>(java.util.Arrays.asList(prefs.getString("open_sessions", "").split(",")));
+    }
+
     // Uma estrela por sessão concluída. Repetições não contam duas vezes na missão diária.
     public boolean complete(String session, String activity) {
         synchronized (ProgressStore.class) {
-        if (session == null || !session.equals(prefs.getString("active_session", ""))) return false;
+        if (session == null) return false;
         if (session.equals(prefs.getString("last_reward_session", ""))) return true;
+        java.util.List<String> open = openSessions();
+        if (!open.remove(session)) return false;
         String date = today();
         Set<String> done = tasks(date);
         done.add(activity);
         int count = stars();
         return prefs.edit().putInt("stars", count < Integer.MAX_VALUE ? count + 1 : count)
             .putString("mission_date", date).putStringSet("mission_tasks", done)
+            .putString("open_sessions", android.text.TextUtils.join(",", open))
             .putString("last_reward_session", session).commit();
         }
     }

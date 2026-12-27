@@ -228,6 +228,62 @@ public class SmokeInstrumentation extends Instrumentation {
         await("Deleted family disconnects the child phone", 30, () -> !link.linked());
     }
 
+    private void screen(boolean on) throws Exception {
+        shell("input keyevent " + (on ? "KEYCODE_WAKEUP" : "KEYCODE_SLEEP"));
+        if (on) shell("wm dismiss-keyguard");
+        android.os.PowerManager power = getTargetContext().getSystemService(android.os.PowerManager.class);
+        await(on ? "Screen on" : "Screen off", 10, () -> power.isInteractive() == on);
+        SystemClock.sleep(1500); // tempo para a tela do timer parar ou voltar
+    }
+
+    /** Com a tela apagada a música continua e o fim do timer avisa na hora. */
+    private void checkScreenOff(Context context, java.lang.reflect.Field player) throws Exception {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getUiAutomation().grantRuntimePermission(context.getPackageName(), "android.permission.POST_NOTIFICATIONS");
+        }
+        Activity sleep = launch(TimerActivity.class, 60, false, true);
+        await("Lullaby starts", 5, () -> player.get(null) != null);
+        screen(false);
+        SystemClock.sleep(3000);
+        android.media.MediaPlayer music = (android.media.MediaPlayer) player.get(null);
+        check(music != null && music.isPlaying(), "Lullaby keeps playing with the screen off");
+        screen(true);
+        runOnMainSync(sleep::finish);
+        await("Leaving sleep stops the lullaby", 10, () -> player.get(null) == null);
+
+        android.app.NotificationManager notices = context.getSystemService(android.app.NotificationManager.class);
+        Activity timer = launch(TimerActivity.class, 12, false);
+        screen(false);
+        check(notices.getActiveNotifications().length == 0, "No notice before the timer ends");
+        await("Timer end notifies with the screen off", 20, () -> notices.getActiveNotifications().length == 1);
+        screen(true);
+        await("Returning to the timer removes the notice", 10, () -> notices.getActiveNotifications().length == 0);
+        close(timer);
+    }
+
+    /** Alarmes apagados pelo sistema voltam ao abrir o app, e cada toque abre um timer novo. */
+    private void checkAlarmsSurvive(Context context) throws Exception {
+        String alarm = "{\"id\":\"teste\",\"task\":\"teeth\",\"label\":\"\",\"time\":\"12:00\",\"days\":127,\"date\":null}";
+        android.content.SharedPreferences link = context.getSharedPreferences("link", Context.MODE_PRIVATE);
+        link.edit().putString("alarms", "[" + alarm + "]").commit();
+        android.app.AlarmManager manager = context.getSystemService(android.app.AlarmManager.class);
+        check(manager.getNextAlarmClock() == null, "No system alarm before opening");
+        close(launch(MainActivity.class, 1, false));
+        await("Opening the app restores the alarms", 5, () -> manager.getNextAlarmClock() != null);
+        Class<?> receiver = br.com.timerinfantil.link.AlarmReceiver.class;
+        java.lang.reflect.Method cancel = receiver.getDeclaredMethod("cancelAll", Context.class);
+        cancel.setAccessible(true);
+        cancel.invoke(null, context);
+        link.edit().clear().commit();
+
+        java.lang.reflect.Method timer = receiver.getDeclaredMethod("timer", Context.class, org.json.JSONObject.class, int.class);
+        timer.setAccessible(true);
+        Intent first = (Intent) timer.invoke(null, context, new org.json.JSONObject(alarm), 0);
+        SystemClock.sleep(5);
+        check(!first.filterEquals((Intent) timer.invoke(null, context, new org.json.JSONObject(alarm), 0)),
+                "Each ring opens its own timer");
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
@@ -246,6 +302,11 @@ public class SmokeInstrumentation extends Instrumentation {
             check(progress.complete(b, "Leitura"), "B retry acknowledged");
             check(progress.stars() == 9, "A B A B awards twice and preserves old balance");
             check(progress.completedToday().size() == 2, "Distinct daily tasks");
+
+            String c = progress.beginSession(), d = progress.beginSession();
+            check(progress.complete(d, "Leitura") && progress.complete(c, "Leitura") && !progress.complete(d, "Leitura"),
+                    "Two open timers award one star each");
+            context.getSharedPreferences("rewards", Context.MODE_PRIVATE).edit().putInt("stars", 9).commit();
 
             RoutineStore routine = new RoutineStore(context);
             check(routine.save(Arrays.asList(4, 0, 1, 2, 3, 5), new int[]{3, 10, 15, 20, 7, 5}), "Routine saves");
@@ -358,10 +419,10 @@ public class SmokeInstrumentation extends Instrumentation {
             Activity sleep = launch(TimerActivity.class, 2, false, true);
             check(sleep.findViewById(R.id.imageTimerMascot).getContentDescription().toString()
                     .equals("Pingo, Soninho"), "Sleep opens immediately with sleepy Pingo");
-            java.lang.reflect.Field player = TimerActivity.class.getDeclaredField("lullaby");
+            java.lang.reflect.Field player = br.com.timerinfantil.sounds.LullabyService.class.getDeclaredField("player");
             player.setAccessible(true);
-            Object firstPlayer = player.get(sleep);
-            check(firstPlayer != null, "Sleep starts local music");
+            await("Sleep starts local music", 5, () -> player.get(null) != null);
+            Object firstPlayer = player.get(null);
             SystemClock.sleep(2300);
             waitForIdleSync();
             check(((TextView) sleep.findViewById(R.id.textTimerFeedback)).getText().toString()
@@ -369,15 +430,15 @@ public class SmokeInstrumentation extends Instrumentation {
             screenshot("sleep-pt");
             runOnMainSync(() -> sleep.findViewById(R.id.buttonSleepNotYet).performClick());
             check(sleep.findViewById(R.id.buttonSleepNotYet).getVisibility() == android.view.View.GONE
-                    && player.get(sleep) == firstPlayer, "No restarts countdown and keeps the same music");
+                    && player.get(null) == firstPlayer, "No restarts countdown and keeps the same music");
             SystemClock.sleep(2300);
             waitForIdleSync();
             runOnMainSync(() -> sleep.findViewById(R.id.buttonPause).performClick());
-            check(player.get(sleep) == null, "Yes releases the music");
+            await("Yes releases the music", 5, () -> player.get(null) == null);
             check(progress.stars() == 11, "Sleep confirmation awards only once");
             SystemClock.sleep(1150);
             Activity restoredSleep = recreate(sleep);
-            check(player.get(restoredSleep) == null
+            check(player.get(null) == null
                     && ((TextView) restoredSleep.findViewById(R.id.textTimerTime)).getText().toString()
                     .equals("00:00:04") && progress.stars() == 11,
                     "Sleep result survives recreation without awarding a second star");
@@ -399,9 +460,9 @@ public class SmokeInstrumentation extends Instrumentation {
                     throw new AssertionError(error);
                 }
             });
-            SystemClock.sleep(400);
+            SystemClock.sleep(1000);
             waitForIdleSync();
-            check(unanswered.isFinishing() && player.get(unanswered) == null && progress.stars() == 11,
+            check(unanswered.isFinishing() && player.get(null) == null && progress.stars() == 11,
                     "Unanswered sleep prompt closes silently without points");
             // Simulate restoring a running session one minute after its original countdown expired.
             Activity overdue = launch(TimerActivity.class, 120, false, true);
@@ -413,6 +474,8 @@ public class SmokeInstrumentation extends Instrumentation {
             check(answerDeadline.getLong(overdue) == originalEnd + 300_000,
                     "Restoring an overdue timer keeps the original five-minute cutoff");
             close(overdue);
+            checkScreenOff(context, player);
+            checkAlarmsSurvive(context);
             if (parentsServer) checkParentsAlarm(context);
             result.putString("stream", checks + " device checks passed\n");
             finish(Activity.RESULT_OK, result);
