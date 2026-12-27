@@ -10,7 +10,7 @@ Open `showcase/index.html` locally. The demo runs offline with three 10-second t
 
 From brushing teeth to bedtime, Pet Hour shows kids what comes next and how much time is left. Caregivers can adjust the order and length of activities, and kids get gentle encouragement along the way.
 
-[Download the Android preview](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Guia em português](docs/marketing/OPORTUNIDADE.md) · [Build locally](#run-locally) · [Contribute](CONTRIBUTING.md)
+[Download the Android preview](https://github.com/danielzoa/pet-hour/releases/tag/v2.1.2-preview) · [Guia em português](docs/marketing/OPORTUNIDADE.md) · [Build locally](#run-locally) · [Contribute](CONTRIBUTING.md)
 
 ## What families can do today
 
@@ -40,7 +40,7 @@ If the bedtime question goes unanswered for five minutes, the candidate stops th
 
 ## For families, partners, and investors
 
-We're looking to pilot Pet Hour with families and learn whether kids can follow the routine with less prompting and whether caregivers find it easy to set up. We're exploring optional paid features for caregivers, including additional routines and profiles. [Read the six-month pilot proposal](docs/marketing/INVESTOR-BRIEF.md) · [Get in touch](https://github.com/danielzoa/mini-rotina/issues/new)
+We're looking to pilot Pet Hour with families and learn whether kids can follow the routine with less prompting and whether caregivers find it easy to set up. We're exploring optional paid features for caregivers, including additional routines and profiles. [Read the six-month pilot proposal](docs/marketing/INVESTOR-BRIEF.md) · [Get in touch](https://github.com/danielzoa/pet-hour/issues/new)
 
 Created by [Daniel Dornelles Avramidis](https://github.com/danielzoa), an independent developer based in Brazil.
 
@@ -65,7 +65,7 @@ The Android home screen includes brushing teeth, school, tidying the room, homew
 ## Run locally
 
 ```bash
-git clone https://github.com/danielzoa/mini-rotina.git pet-hour
+git clone https://github.com/danielzoa/pet-hour.git pet-hour
 cd pet-hour
 ```
 

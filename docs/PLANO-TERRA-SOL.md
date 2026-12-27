@@ -1,6 +1,6 @@
 # Pet Hour · passagem para Terra e Sol
 
-Revisão de 3 de dezembro de 2026. A referência para quem já instalou o app é a [prévia pública 2.1.2](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview). Começar o próximo trabalho pelo [PR 7](https://github.com/danielzoa/mini-rotina/pull/7), branch `codex/pet-hour-sono`. A nova música, os seis pets e o modo de sono estão nessa branch.
+Revisão de 3 de dezembro de 2026. A referência para quem já instalou o app é a [prévia pública 2.1.2](https://github.com/danielzoa/pet-hour/releases/tag/v2.1.2-preview). Começar o próximo trabalho pelo [PR 7](https://github.com/danielzoa/pet-hour/pull/7), branch `codex/pet-hour-sono`. A nova música, os seis pets e o modo de sono estão nessa branch.
 
 ## Como a próxima prévia deve funcionar
 

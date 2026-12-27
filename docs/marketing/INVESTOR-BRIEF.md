@@ -6,7 +6,7 @@ Pet Hour gives children a visual countdown and a companion they can recognize. C
 
 ## What partners can see today
 
-The Android preview lets caregivers configure six activities and lets children follow the timer in English or Portuguese. Routines and progress are stored on the device. The next candidate adds six selectable pets, a reaction to a tap, and a bedtime flow with a lullaby and caregiver confirmation. [Try the public Android preview](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Review the next candidate](https://github.com/danielzoa/mini-rotina/pull/7)
+The Android preview lets caregivers configure six activities and lets children follow the timer in English or Portuguese. Routines and progress are stored on the device. The next candidate adds six selectable pets, a reaction to a tap, and a bedtime flow with a lullaby and caregiver confirmation. [Try the public Android preview](https://github.com/danielzoa/pet-hour/releases/tag/v2.1.2-preview) · [Review the next candidate](https://github.com/danielzoa/pet-hour/pull/7)
 
 ## What six months would buy
 
@@ -20,6 +20,6 @@ The Android preview lets caregivers configure six activities and lets children f
 
 We are looking for introductions to families and accessibility testers, product advice, and support for six months of Android iteration. That support could cover physical test devices, accessibility reviews, pilot coordination, and development tooling such as Claude Code. Success is measured through the product milestones above. Pilot and pricing results are still pending.
 
-For a demo or to discuss pilot participation, [open a conversation on GitHub](https://github.com/danielzoa/mini-rotina/issues/new). Please keep family contact details out of public issues.
+For a demo or to discuss pilot participation, [open a conversation on GitHub](https://github.com/danielzoa/pet-hour/issues/new). Please keep family contact details out of public issues.
 
 **Daniel Dornelles Avramidis** · Independent developer based in Brazil

@@ -14,14 +14,14 @@ De manhã, a criança vê o que vem agora e acompanha o tempo pelo círculo na t
 
 Na prévia 2.2 em validação, o dia também pode terminar com o Pingo em pose de soninho. Uma canção acompanha o tempo na tela, e o responsável confirma se a criança já dormiu. Na tela inicial, a criança pode escolher um de seis companheiros e tocar nele para dar carinho.
 
-[Experimentar a prévia pública para Android](https://github.com/danielzoa/mini-rotina/releases/tag/v2.1.2-preview) · [Conversar sobre um piloto com famílias](https://github.com/danielzoa/mini-rotina/issues/new)
+[Experimentar a prévia pública para Android](https://github.com/danielzoa/pet-hour/releases/tag/v2.1.2-preview) · [Conversar sobre um piloto com famílias](https://github.com/danielzoa/pet-hour/issues/new)
 
 ## Evidência disponível
 
 - Código de versões nativas para Android e Windows publicado no repositório.
 - Prévia Android 2.1.2 com idiomas, rotinas locais editáveis, Pingo ilustrado, timer circular e ajustes de acessibilidade.
-- Compilação, lint e testes da prévia pública registrados na [execução da integração contínua](https://github.com/danielzoa/mini-rotina/actions/runs/46946728358).
-- A próxima experiência em teste permite escolher um companheiro e ouvir uma canção de ninar enquanto o responsável acompanha a hora de dormir. [Desenvolvimento da próxima prévia](https://github.com/danielzoa/mini-rotina/pull/7)
+- Compilação, lint e testes da prévia pública registrados na [execução da integração contínua](https://github.com/danielzoa/pet-hour/actions/runs/46946728358).
+- A próxima experiência em teste permite escolher um companheiro e ouvir uma canção de ninar enquanto o responsável acompanha a hora de dormir. [Desenvolvimento da próxima prévia](https://github.com/danielzoa/pet-hour/pull/7)
 
 Esses resultados documentam o estágio técnico. Os próximos testes precisam medir utilidade, recorrência e disposição a pagar. Ainda não há métricas verificadas de clientes, receita ou retenção apresentadas neste projeto.
 
@@ -43,7 +43,7 @@ O foco inicial é a rotina familiar no Android. Escolas e profissionais da educa
 
 Buscamos parceiros que contribuam com testes de produto, design infantil, acessibilidade e desenvolvimento Android. Conversas com investidores podem ajudar a definir o escopo e os recursos da próxima fase. Valor de captação, valuation e condições permanecem para discussão com o criador.
 
-Para conversar, [abra uma issue no repositório](https://github.com/danielzoa/mini-rotina/issues) informando sua área de interesse e contribuição proposta. O projeto é liderado por [Daniel Dornelles Avramidis](https://github.com/danielzoa).
+Para conversar, [abra uma issue no repositório](https://github.com/danielzoa/pet-hour/issues) informando sua área de interesse e contribuição proposta. O projeto é liderado por [Daniel Dornelles Avramidis](https://github.com/danielzoa).
 
 ## Identidade e materiais
 
