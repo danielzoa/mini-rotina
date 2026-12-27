@@ -3,6 +3,11 @@ on:
   pull_request:
     branches: [main, design/mini-rotina-primeira-etapa]
   workflow_dispatch:
+    inputs:
+      parents:
+        description: Testar também o alarme dos pais com o servidor publicado
+        type: boolean
+        default: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,9 +28,11 @@ jobs:
       - run: ./gradlew --no-daemon :app:assemblePreview :app:assembleDebugAndroidTest :app:lintDebug
       - name: Verificar regras de progressão
         run: |
-          mkdir -p /tmp/mini-rotina-tests
-          javac -d /tmp/mini-rotina-tests app/src/main/java/br/com/timerinfantil/rewards/ProgressRules.java tests/ProgressRulesTest.java
-          java -cp /tmp/mini-rotina-tests ProgressRulesTest
+          mkdir -p /tmp/pet-hour-tests
+          javac -d /tmp/pet-hour-tests app/src/main/java/br/com/timerinfantil/rewards/ProgressRules.java tests/ProgressRulesTest.java
+          java -cp /tmp/pet-hour-tests ProgressRulesTest
+          javac -encoding UTF-8 -d /tmp/pet-hour-tests app/src/main/java/br/com/timerinfantil/link/AlarmRules.java tests/AlarmRulesTest.java
+          java -cp /tmp/pet-hour-tests AlarmRulesTest
       - name: Permitir aceleração do emulador
         run: sudo chown "$(id -un)" /dev/kvm
       - name: Validar a prévia em um emulador dedicado
@@ -38,9 +45,16 @@ jobs:
           script: |
             adb install -r app/build/outputs/apk/preview/app-preview.apk
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-            python3 tests/run_android_smoke.py
+            python3 tests/run_android_smoke.py ${{ inputs.parents && '--parents' || '' }}
+            adb pull /sdcard/Android/data/br.com.timerinfantil/cache screenshots || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: mini-rotina-preview-apk
+          name: pet-hour-preview-apk
           path: app/build/outputs/apk/preview/app-preview.apk
           if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: telas-do-emulador
+          path: screenshots
+          if-no-files-found: ignore

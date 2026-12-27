@@ -7,7 +7,7 @@ local.properties
 bin/
 obj/
 Executavel/
-MiniRotina.exe
+PetHour.exe
 windows/TimerInfantilWindows/publish/
 *.pdb
 *.user

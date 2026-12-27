@@ -1,0 +1,8 @@
+/* Seção Baixar */
+#baixar{background:var(--mint)}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:7%;margin-top:40px}
+.apps img{width:150px;height:150px;object-fit:contain;margin-left:-10px}
+.apps h3{margin:8px 0}
+.apps small{display:block;color:var(--ink);font-size:14px;font-weight:400;letter-spacing:0;max-width:30em}
+.get{display:inline-block;background:var(--green);color:white;border-radius:40px;padding:17px 27px;margin:14px 0}
+@media(max-width:800px){.apps{display:block;text-align:center}.apps article+article{margin-top:52px}.apps img{margin:0}.apps small{margin:auto}}

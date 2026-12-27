@@ -9,6 +9,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import br.com.timerinfantil.R;
+import br.com.timerinfantil.link.AlarmReceiver;
+import br.com.timerinfantil.link.LinkStore;
+import br.com.timerinfantil.link.SyncJob;
 import br.com.timerinfantil.rewards.RoutineStore;
 import java.util.List;
 
@@ -20,6 +23,7 @@ public class ParentsActivity extends LocalizedActivity {
     private final int[] labels = {R.string.activity_brush_teeth, R.string.activity_school,
         R.string.activity_clean_room, R.string.activity_homework, R.string.activity_reading, R.string.activity_sleep};
     private LinearLayout rows;
+    private LinearLayout linkBox;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -61,6 +65,10 @@ public class ParentsActivity extends LocalizedActivity {
         save.setText(R.string.save);
         save.setOnClickListener(v -> save());
         content.addView(save);
+        linkBox = new LinearLayout(this);
+        linkBox.setOrientation(LinearLayout.VERTICAL);
+        linkBox.setPadding(0, padding, 0, padding);
+        content.addView(linkBox);
         Button back = new Button(this);
         back.setText(R.string.action_back_home);
         back.setOnClickListener(v -> finish());
@@ -68,6 +76,72 @@ public class ParentsActivity extends LocalizedActivity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(content);
         setContentView(scroll);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        // Volta das configurações com a permissão de avisos possivelmente alterada.
+        if (linkBox.getChildCount() == 0 || new LinkStore(this).linked()) renderLink();
+    }
+
+    private TextView linkText(int size, String text) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(size);
+        view.setTextColor(getColor(R.color.text_primary));
+        linkBox.addView(view);
+        return view;
+    }
+    private Button linkButton(int label, android.view.View.OnClickListener action) {
+        Button button = new Button(this);
+        button.setText(label);
+        button.setAllCaps(false);
+        button.setOnClickListener(action);
+        linkBox.addView(button);
+        return button;
+    }
+
+    /** Conexão com o Pet Hour Parents: código de uso único, sem conta nem e-mail. */
+    private void renderLink() {
+        LinkStore link = new LinkStore(this);
+        linkBox.removeAllViews();
+        linkText(22, getString(R.string.link_title));
+        if (link.linked()) {
+            linkText(17, getString(R.string.link_on, link.child(), link.alarms().length()));
+            if (!AlarmReceiver.canNotify(this)) {
+                linkText(17, getString(R.string.link_muted));
+                linkButton(R.string.link_allow, v -> startActivity(
+                        new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.fromParts("package", getPackageName(), null))));
+            }
+            linkButton(R.string.link_disconnect, v -> { SyncJob.disconnect(this); renderLink(); });
+            return;
+        }
+        linkText(17, getString(R.string.link_help));
+        EditText code = new EditText(this);
+        code.setId(R.id.linkCode);
+        code.setHint(R.string.link_code);
+        code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        code.setTextColor(getColor(R.color.text_primary));
+        linkBox.addView(code);
+        Button connect = linkButton(R.string.link_connect, null);
+        connect.setId(R.id.linkConnect);
+        connect.setOnClickListener(v -> {
+            connect.setEnabled(false);
+            SyncJob.connect(this, code.getText().toString(), error -> {
+                if (isDestroyed()) return;
+                connect.setEnabled(true);
+                // A conexão pode ter dado certo e só a primeira busca falhado; o job tenta de novo.
+                if (new LinkStore(this).linked()) {
+                    SyncJob.now(this);
+                    SyncJob.periodic(this);
+                    renderLink();
+                    if (android.os.Build.VERSION.SDK_INT >= 33) {
+                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1);
+                    }
+                } else code.setError(error == null || error.isEmpty() ? getString(R.string.link_offline) : error);
+            });
+        });
     }
 
     private void renderRows() {

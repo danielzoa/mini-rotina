@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Timer Infantil"
+rootProject.name = "Pet Hour"
 include ":app"
