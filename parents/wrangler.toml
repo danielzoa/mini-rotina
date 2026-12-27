@@ -12,3 +12,8 @@ database_id = "54532b99-dccb-4ece-8433-1366bf2dc558"
 name = "LIMIT"
 namespace_id = "4107"
 simple = { limit = 10, period = 60 }
+
+# Identificadores públicos do projeto Firebase/Google "pet-hour": o navegador precisa deles, não são segredo.
+[vars]
+GOOGLE_CLIENT_ID = "439894114512-c0qrgv81mvkolcnui4hvh4aoj00qoi0f.apps.googleusercontent.com"
+FIREBASE_KEY = "AIzaSyAE0HGjEG6W6e7NX-L9dkqBCB8SaZccq0g"
