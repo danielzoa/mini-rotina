@@ -48,6 +48,9 @@ async function linkAccount(db, ticket, family) {
   if (row.family !== family) throw new Fail(409, 'Esse email já está em outra família.');
 }
 
+// Família em que o email já entra, se houver.
+const familyOf = async (db, email) => (await db.prepare('SELECT family FROM accounts WHERE email=?').bind(email).first())?.family;
+
 async function session(request, db, role) {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
   const hash = await digest(token);
@@ -95,6 +98,11 @@ async function api(request, env, url) {
     const data = await body(request);
     const code = text(data.code, 20).toUpperCase().replace(/[^A-Z0-9]/g, '');
     const role = data.role === 'child' ? 'child' : 'parent';
+    if (role === 'parent' && data.ticket) { // confere o login antes de gastar o código
+      const email = await login.emailOf(db, data.ticket), used = await familyOf(db, email);
+      const target = await db.prepare('SELECT family FROM codes WHERE code=? AND role=? AND expires>?').bind(code, role, Date.now()).first();
+      if (target && used && used !== target.family) throw new Fail(409, 'Esse email já está em outra família.');
+    }
     // DELETE ... RETURNING garante uso único mesmo com dois pedidos ao mesmo tempo.
     const row = await db.prepare('DELETE FROM codes WHERE code=? AND role=? AND expires>? RETURNING family').bind(code, role, Date.now()).first();
     if (!row) throw new Fail(404, 'Código errado ou vencido. Peça outro.');
@@ -105,18 +113,21 @@ async function api(request, env, url) {
 
   if (route === 'POST /login/email') return json({ ticket: await login.emailTicket(env, text((await body(request)).idToken, 4000)) });
   if (route === 'POST /login/finish') {
-    const { ticket } = await body(request);
-    const email = await login.emailOf(db, ticket);
-    const account = await db.prepare('SELECT family FROM accounts WHERE email=?').bind(email).first();
-    // Quem já usava só por código mantém a família: o login é ligado a ela.
+    const data = await body(request);
+    const ticket = data.ticket || login.googleTicket(request);
+    const email = await login.emailOf(db, ticket), account = await familyOf(db, email);
+    const reply = answer => { const r = json(answer); r.headers.append('set-cookie', login.dropGoogleTicket); return r; };
+    // Quem já usava só por código mantém a família, mas só ligamos o email depois de a pessoa confirmar na tela.
     const current = request.headers.get('authorization') ? await session(request, db, 'parent').catch(() => null) : null;
     if (current) {
+      if (account && account !== current) throw new Fail(409, 'Esse email já está em outra família.');
+      if (!account && data.link !== true) return reply({ email, ticket, confirm: true });
       await linkAccount(db, ticket, current);
-      return json({ linked: true });
+      return reply({ linked: true });
     }
-    if (!account) return json({ email, needsFamily: true });
+    if (!account) return reply({ email, ticket, needsFamily: true });
     await login.emailOf(db, ticket, true);
-    return json({ token: await addToken(db, account.family, 'parent') });
+    return reply({ token: await addToken(db, account, 'parent') });
   }
 
   if (route === 'POST /sync') { // celular da criança

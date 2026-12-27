@@ -65,6 +65,7 @@ dialog::backdrop{background:#122c45aa}
 <label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" minlength="8" required>
 <button class="dark wide" value="in">Entrar</button><button class="line wide" value="up">Criar conta com este email</button>
 <button type="button" class="text wide" id="forgot">Esqueci a senha</button><button type="button" class="text wide" id="backSignin">Voltar</button></form>
+<div id="linkBox" hidden><p id="linkText"></p><button class="dark wide" id="linkYes">Ligar este email</button><button class="line wide" id="linkNo">Não ligar</button></div>
 <div id="setup" hidden><p id="who"></p>
 <form id="create"><label for="child">Apelido da criança</label><input id="child" maxlength="24" autocomplete="off" required>
 <button class="dark wide">Começar</button></form>
@@ -114,10 +115,10 @@ function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(
 async function call(path,data){
  let r;try{r=await fetch('/api'+path,{method:data?'POST':'GET',headers:{authorization:'Bearer '+(token||'')},body:data?JSON.stringify(data):undefined})}catch{throw Error('Sem conexão. Confira a internet.')}
  const out=await r.json().catch(()=>({}));
- if(r.status===401&&token){token=null;localStorage.removeItem('token');show()}
+ if(r.status===401&&token&&path.startsWith('/state')){token=null;localStorage.removeItem('token');show()}
  if(!r.ok)throw Error(out.error||'O servidor falhou. Tente de novo.');return out}
 function show(){const home=token&&!protecting;$('welcome').hidden=!!home;$('home').hidden=!home||!state;
- $('signin').hidden=!LOGIN||!!ticket||!$('emailForm').hidden;$('google').hidden=!GOOGLE;$('useEmail').hidden=!FIREBASE;$('setup').hidden=LOGIN&&!ticket}
+ $('signin').hidden=!LOGIN||!!ticket||!$('emailForm').hidden;$('google').hidden=!GOOGLE;$('useEmail').hidden=!FIREBASE;$('linkBox').hidden=!ticket||!token;$('setup').hidden=LOGIN&&!ticket||!!token}
 async function load(quiet){if(!token)return show();try{state=await call('/state?day='+dayKey(new Date()));render();show()}catch(e){if(!quiet||!state)toast(e.message);if(!state&&token)setTimeout(load,5000)}}
 function when(a){if(!a.days)return a.date===dayKey(new Date())?'só hoje':'só em '+a.date.slice(8)+'/'+a.date.slice(5,7);if(a.days===127)return'todo dia';if(a.days===62)return'segunda a sexta';return SHORT.filter((_,i)=>a.days>>i&1).join(', ')}
 function row(a,info,end){const open=el('button',{className:'open',type:'button'},el('time',{textContent:a.time}),el('span',{},el('b',{textContent:title(a)}),el('small',{textContent:info})));
@@ -156,17 +157,21 @@ $('time').oninput=paint;$('add').onclick=()=>edit();$('closeEditor').onclick=()=
 $('alarmForm').onsubmit=e=>{e.preventDefault();act($('save'),async()=>{await call('/alarm',{...draft,label:draft.task==='custom'?$('label').value:'',time:$('time').value,active:true,date:draft.days?null:dayKey(onceDate())});$('editor').close();toast('Alarme salvo. O celular da criança costuma receber em até 15 minutos, ou ao abrir o Pet Hour.');await load()},$('editorError'))};
 $('remove').onclick=()=>act($('remove'),async()=>{await call('/alarm/delete',{id:draft.id});$('editor').close();toast('Alarme apagado.');await load()},$('editorError'));
 const enter=async out=>{token=out.token;ticket=null;protecting=false;localStorage.setItem('token',token);await load()};
-async function finish(t){const r=await call('/login/finish',{ticket:t});
+async function finish(t,link){const r=await call('/login/finish',{ticket:t,link});
  if(r.token)return enter(r);
  $('emailForm').hidden=true;
- if(r.linked){protecting=false;await load();toast('Pronto. Agora sua família está ligada ao seu email.');return}
- ticket=t;$('who').textContent='Você entrou como '+r.email+'.';show();$('child').focus()}
+ if(r.linked){ticket=null;protecting=false;await load();toast('Pronto. Agora sua família está ligada ao seu email.');return}
+ ticket=r.ticket;
+ if(r.confirm){protecting=true;$('linkText').textContent='Quem entrar com '+r.email+' vai ver e mudar os alarmes desta família. É o seu email?';return show()}
+ $('who').textContent='Você entrou como '+r.email+'.';show();$('child').focus()}
 const REASONS={EMAIL_EXISTS:'Esse email já tem conta. Toque em Entrar.',INVALID_LOGIN_CREDENTIALS:'Email ou senha incorretos.',INVALID_PASSWORD:'Email ou senha incorretos.',EMAIL_NOT_FOUND:'Email ou senha incorretos.',INVALID_EMAIL:'Confira o email.',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Espere um pouco.',WEAK_PASSWORD:'Use uma senha com pelo menos 8 caracteres.',PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Use uma senha mais forte, com letras e números.'};
 async function firebase(action,data){let r;try{r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+action+'?key='+FIREBASE,{method:'POST',headers:{'content-type':'application/json','X-Firebase-Locale':'pt-BR'},body:JSON.stringify(data)})}catch{throw Error('Sem conexão. Confira a internet.')}
  const out=await r.json().catch(()=>({}));if(!r.ok)throw Error(REASONS[(out.error?.message||'').split(' ')[0]]||'O login por email falhou. Tente de novo.');return out}
 $('google').onclick=()=>location.assign('/login/google');
 $('useEmail').onclick=()=>{$('emailForm').hidden=false;show();$('email').focus()};
 $('backSignin').onclick=()=>{$('emailForm').hidden=true;$('welcomeError').textContent='';if(protecting&&!GOOGLE)protecting=false;show()};
+$('linkYes').onclick=()=>act($('linkYes'),()=>finish(ticket,true),$('welcomeError'));
+$('linkNo').onclick=()=>{ticket=null;protecting=false;$('welcomeError').textContent='';show()};
 $('protectGo').onclick=()=>{protecting=true;show();scrollTo(0,0)};
 const verify=idToken=>firebase('sendOobCode',{requestType:'VERIFY_EMAIL',idToken});
 const CHECK='Enviamos um link para o seu email. Abra o link e depois toque em Entrar. Veja também o spam.';
@@ -189,6 +194,6 @@ twice($('logout'),'Toque de novo para sair',async()=>{await call('/logout',{});l
 twice($('wipe'),'Toque de novo para apagar tudo, sem volta',async()=>{await call('/family/delete',{});localStorage.removeItem('token');location.reload()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});setInterval(()=>{if(!document.hidden)load(true)},20000);
 const back=location.hash.slice(1);if(back)history.replaceState(null,'','/');
-if(back.startsWith('login='))finish(back.slice(6)).catch(e=>{$('welcomeError').textContent=e.message;toast(e.message);show();load()});
+if(back==='login')load(true).then(()=>finish()).catch(e=>{$('welcomeError').textContent=e.message;toast(e.message);show();load()});
 else{if(back==='login-erro')$('welcomeError').textContent='O login com Google não foi concluído. Tente de novo.';show();load()}
 </script></body></html>

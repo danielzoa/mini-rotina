@@ -7,4 +7,4 @@ App web dos responsáveis, em https://pet-hour-parents.danielzoa3.workers.dev. O
 - O servidor guarda email dos responsáveis, apelido, alarmes e eventos de tarefa por 30 dias. "Apagar a família" remove tudo.
 - Alarme novo chega ao abrir o Pet Hour ou na busca periódica do Android (a cada 15 minutos ou mais, conforme a economia de bateria). Depois de recebido, toca na hora mesmo sem internet.
 
-Testar: `npm i miniflare@4 && node parents/test.mjs`. Publicar, dentro de `parents/`: `npx wrangler deploy`.
+Testar: `npm i miniflare@4 && node parents/test.mjs`. Publicar, dentro de `parents/`: primeiro as tabelas, `npx wrangler d1 execute pet-hour-parents --remote --file schema.sql`, depois `npx wrangler deploy`.

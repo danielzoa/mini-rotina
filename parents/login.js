@@ -2,6 +2,7 @@
 // Os dois terminam em um "ticket" curto que prova um email confirmado; a API troca o ticket por um token do aparelho.
 const LOGIN_MINUTES = 20;
 const COOKIE = '__Host-login';
+const TICKET = '__Host-ticket';
 const IDENTITY = 'https://identitytoolkit.googleapis.com/v1/accounts';
 
 const decode = part => Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -21,7 +22,7 @@ export const createLogin = ({ secret, digest, Fail }) => {
   async function emailOf(db, value, use) {
     const sql = use ? 'DELETE FROM logins WHERE hash=? AND expires>? RETURNING email' : 'SELECT email FROM logins WHERE hash=? AND expires>?';
     const row = value && await db.prepare(sql).bind(await digest(String(value)), Date.now()).first();
-    if (!row) throw new Fail(401, 'O login venceu. Entre de novo.');
+    if (!row) throw new Fail(422, 'O login venceu. Entre de novo.');
     return row.email;
   }
 
@@ -49,15 +50,23 @@ export const createLogin = ({ secret, digest, Fail }) => {
     return claims.email;
   }
 
+  const cookieOf = (request, name) => ((request.headers.get('cookie') || '').split(';').map(c => c.trim()).find(c => c.startsWith(name + '=')) || '').slice(name.length + 1);
+  // O ticket do Google volta em cookie, nunca no endereço: um link de outra pessoa não consegue trazer o ticket dela.
+  const googleTicket = request => cookieOf(request, TICKET);
+  const ticketCookie = (value, age) => `${TICKET}=${value}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Strict`;
+
   async function googleFinish(request, env, url) {
-    const back = hash => new Response(null, { status: 303, headers: { location: url.origin + '/#' + hash, 'cache-control': 'no-store',
-      'set-cookie': `${COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=None` } });
+    const back = (hash, value) => {
+      const headers = new Headers({ location: url.origin + '/#' + hash, 'cache-control': 'no-store' });
+      headers.append('set-cookie', `${COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=None`);
+      if (value) headers.append('set-cookie', ticketCookie(value, LOGIN_MINUTES * 60));
+      return new Response(null, { status: 303, headers });
+    };
     try {
       const form = await request.formData();
-      const cookie = (request.headers.get('cookie') || '').split(';').map(c => c.trim()).find(c => c.startsWith(COOKIE + '=')) || '';
-      const [state, nonce] = cookie.slice(COOKIE.length + 1).split('.');
+      const [state, nonce] = cookieOf(request, COOKIE).split('.');
       if (!state || form.get('state') !== state || !form.get('id_token')) return back('login-erro');
-      return back('login=' + await ticket(env.DB, await verifyGoogle(env, String(form.get('id_token')), nonce)));
+      return back('login', await ticket(env.DB, await verifyGoogle(env, String(form.get('id_token')), nonce)));
     } catch (error) {
       console.warn('Login com Google recusado:', error.message);
       return back('login-erro');
@@ -68,10 +77,10 @@ export const createLogin = ({ secret, digest, Fail }) => {
   async function emailTicket(env, idToken) {
     const answer = await fetch(`${IDENTITY}:lookup?key=${env.FIREBASE_KEY}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken }) });
     const user = answer.ok && (await answer.json()).users?.[0];
-    if (!user) throw new Fail(401, 'Não foi possível confirmar o login. Tente de novo.');
+    if (!user) throw new Fail(422, 'Não foi possível confirmar o login. Tente de novo.');
     if (!user.emailVerified) throw new Fail(403, 'Falta confirmar o email. Abra o link que enviamos e entre de novo.');
     return ticket(env.DB, user.email);
   }
 
-  return { emailOf, googleStart, googleFinish, emailTicket };
+  return { emailOf, googleStart, googleFinish, googleTicket, dropGoogleTicket: ticketCookie('', 0), emailTicket };
 };
