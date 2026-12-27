@@ -1,14 +1,11 @@
 package br.com.timerinfantil.activities;
 
-import android.media.AudioManager;
-import android.media.MediaPlayer;
-import android.media.ToneGenerator;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
@@ -18,6 +15,8 @@ import br.com.timerinfantil.R;
 import br.com.timerinfantil.link.AlarmReceiver;
 import br.com.timerinfantil.link.LinkStore;
 import br.com.timerinfantil.rewards.ProgressStore;
+import br.com.timerinfantil.sounds.LullabyService;
+import br.com.timerinfantil.timers.TimerEndReceiver;
 
 public class TimerActivity extends LocalizedActivity {
     private static final long SLEEP_ANSWER_TIMEOUT_MS = 5 * 60 * 1000L;
@@ -43,7 +42,7 @@ public class TimerActivity extends LocalizedActivity {
     private long sleepAnswerDeadline;
     private final Handler sleepHandler = new Handler(Looper.getMainLooper());
     private final Runnable sleepTimeout = this::expireSleepQuestion;
-    private MediaPlayer lullaby;
+    private boolean away;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -107,13 +106,21 @@ public class TimerActivity extends LocalizedActivity {
 
     @Override protected void onStart() {
         super.onStart();
+        away = false;
+        TimerEndReceiver.cancel(this, sessionId);
         if (sleepActivity && awaitingConfirmation) scheduleSleepTimeout();
         if (sleepActivity && !completed && !isPaused && !isFinishing()) playLullaby();
     }
 
     @Override protected void onStop() {
         sleepHandler.removeCallbacks(sleepTimeout);
-        stopLullaby();
+        away = true;
+        // Tela apagada: a música continua. Saiu do timer: a música para.
+        if (isFinishing() || getSystemService(PowerManager.class).isInteractive()) stopLullaby();
+        boolean running = !isPaused && !completed && !awaitingConfirmation;
+        if (running && !sleepActivity && !isFinishing()) {
+            TimerEndReceiver.schedule(this, sessionId, deadline, activityNameText.getText().toString(), isFreePlay);
+        }
         super.onStop();
     }
 
@@ -121,6 +128,10 @@ public class TimerActivity extends LocalizedActivity {
     protected void onDestroy() {
         sleepHandler.removeCallbacks(sleepTimeout);
         stopTimer();
+        if (isFinishing()) {
+            stopLullaby();
+            TimerEndReceiver.cancel(this, sessionId);
+        }
         super.onDestroy();
     }
 
@@ -194,6 +205,7 @@ public class TimerActivity extends LocalizedActivity {
             remainingMillis = totalMillis;
             updateScreen();
             startTimer();
+            playLullaby();
         });
 
         findViewById(R.id.buttonBackHome).setOnClickListener(view -> finish());
@@ -277,7 +289,8 @@ public class TimerActivity extends LocalizedActivity {
             showConfirmation();
             if (sleepActivity) scheduleSleepTimeout();
         }
-        if (!sleepActivity) playSoftAlarm();
+        // Fora da tela quem avisa é o TimerEndReceiver.
+        if (!sleepActivity && !away) TimerEndReceiver.beep();
     }
 
     private void showConfirmation() {
@@ -314,49 +327,18 @@ public class TimerActivity extends LocalizedActivity {
         return true;
     }
 
+    // Para sozinha no fim do prazo da pergunta, mesmo que ninguém ligue a tela.
     private void playLullaby() {
-        if (lullaby != null) return;
-        try {
-            lullaby = MediaPlayer.create(this, R.raw.lullaby);
-            if (lullaby == null) return;
-            lullaby.setOnErrorListener((player, what, extra) -> {
-                if (player == lullaby) stopLullaby();
-                return true;
-            });
-            lullaby.setLooping(true);
-            lullaby.setVolume(0.25f, 0.25f);
-            lullaby.start();
-        } catch (RuntimeException error) {
-            // The visual timer still works when the device cannot open its audio output.
-            stopLullaby();
-            Log.w("PetHour", "Lullaby unavailable", error);
-        }
+        LullabyService.play(this, sessionId,
+                awaitingConfirmation ? sleepAnswerDeadline : deadline + SLEEP_ANSWER_TIMEOUT_MS);
     }
 
-    private void stopLullaby() {
-        if (lullaby == null) return;
-        lullaby.release();
-        lullaby = null;
-    }
+    private void stopLullaby() { LullabyService.stop(this, sessionId); }
 
     private void showCompletion() {
         pauseButton.setEnabled(false);
         feedbackText.setText(isFreePlay ? getString(R.string.feedback_free_play) :
                 getString(R.string.feedback_done) + "\n+1 ⭐  +10 XP");
-    }
-
-    // Volume baixo sinaliza o fim do timer sem assustar a crianca.
-    private void playSoftAlarm() {
-        try {
-            ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 45);
-            try {
-                tone.startTone(ToneGenerator.TONE_PROP_BEEP2, 500);
-            } finally {
-                new Handler(Looper.getMainLooper()).postDelayed(tone::release, 700);
-            }
-        } catch (RuntimeException error) {
-            Log.w("PetHour", "Timer tone unavailable", error);
-        }
     }
 
     // Uma estrela por conclusao e suficiente para reforco positivo no MVP.

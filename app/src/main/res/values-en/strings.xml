@@ -93,4 +93,6 @@
   <string name="link_offline">No connection. Check the internet and try again.</string>
   <string name="link_channel">Caregiver reminders</string>
   <string name="link_notice">Your pet is waiting. Shall we go together?</string>
+  <string name="lullaby_playing">Lullaby playing</string>
+  <string name="timer_end_channel">Timer finished</string>
 </resources>

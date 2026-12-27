@@ -93,4 +93,6 @@
   <string name="link_offline">Sem conexão. Confira a internet e tente de novo.</string>
   <string name="link_channel">Lembretes dos pais</string>
   <string name="link_notice">Seu pet está esperando. Vamos juntos?</string>
+  <string name="lullaby_playing">Canção de ninar tocando</string>
+  <string name="timer_end_channel">Fim do timer</string>
 </resources>
