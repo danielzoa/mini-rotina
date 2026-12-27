@@ -82,4 +82,15 @@
   <string name="pet_mood_sad">Triste</string>
   <string name="pet_mood_sleepy">Soninho</string>
   <string name="pet_description">%1$s, %2$s</string>
+  <string name="link_title">Conectar aos pais</string>
+  <string name="link_help">No Pet Hour Parents, toque em Gerar código e digite o código aqui. O apelido, os alarmes e as tarefas feitas passam a ser enviados para os responsáveis pela internet.</string>
+  <string name="link_code">Código de 8 letras e números</string>
+  <string name="link_connect">Conectar</string>
+  <string name="link_on">Conectado como %1$s. Alarmes recebidos: %2$d.</string>
+  <string name="link_muted">Os avisos estão desligados neste celular. A criança não vai ver os alarmes.</string>
+  <string name="link_allow">Abrir configurações de avisos</string>
+  <string name="link_disconnect">Desconectar dos pais</string>
+  <string name="link_offline">Sem conexão. Confira a internet e tente de novo.</string>
+  <string name="link_channel">Lembretes dos pais</string>
+  <string name="link_notice">Seu pet está esperando. Vamos juntos?</string>
 </resources>

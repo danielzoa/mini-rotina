@@ -12,6 +12,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import java.util.Set;
 import br.com.timerinfantil.R;
+import br.com.timerinfantil.link.SyncJob;
 import br.com.timerinfantil.rewards.ProgressRules;
 import br.com.timerinfantil.rewards.ProgressStore;
 
@@ -64,6 +65,9 @@ public class MainActivity extends LocalizedActivity {
     @Override protected void onResume() {
         super.onResume();
         refreshAdventure();
+        // Busca alarmes novos dos pais; não faz nada quando o aparelho não está conectado.
+        SyncJob.now(this);
+        SyncJob.periodic(this);
     }
 
     @Override protected void onStop() {

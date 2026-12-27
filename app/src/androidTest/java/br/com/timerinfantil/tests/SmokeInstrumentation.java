@@ -24,7 +24,13 @@ import java.util.Arrays;
 public class SmokeInstrumentation extends Instrumentation {
     private int checks;
 
-    @Override public void onCreate(Bundle args) { super.onCreate(args); start(); }
+    private boolean parentsServer;
+
+    @Override public void onCreate(Bundle args) {
+        super.onCreate(args);
+        parentsServer = args != null && "true".equals(args.getString("parents"));
+        start();
+    }
 
     private void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
@@ -142,11 +148,91 @@ public class SmokeInstrumentation extends Instrumentation {
         throw new AssertionError("Dialog stayed open after selecting " + label);
     }
 
+    private org.json.JSONObject server(String path, String token, String data) throws Exception {
+        java.net.HttpURLConnection http = (java.net.HttpURLConnection) new java.net.URL(
+                br.com.timerinfantil.BuildConfig.PARENTS_URL + "/api" + path).openConnection();
+        http.setRequestProperty("Authorization", "Bearer " + token);
+        if (data != null) {
+            http.setRequestMethod("POST");
+            http.setDoOutput(true);
+            http.getOutputStream().write(data.getBytes("UTF-8"));
+        }
+        try (java.util.Scanner in = new java.util.Scanner(http.getInputStream(), "UTF-8").useDelimiter("\\A")) {
+            return new org.json.JSONObject(in.next());
+        }
+    }
+
+    private interface Condition { boolean met() throws Exception; }
+    private void await(String message, int seconds, Condition condition) throws Exception {
+        long end = SystemClock.elapsedRealtime() + seconds * 1000L;
+        while (!condition.met() && SystemClock.elapsedRealtime() < end) SystemClock.sleep(500);
+        check(condition.met(), message);
+    }
+
+    private void shell(String command) throws Exception {
+        try (java.io.InputStream in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                getUiAutomation().executeShellCommand(command))) { while (in.read() >= 0) { /* espera terminar */ } }
+    }
+
+    /** Caminho completo com o servidor real: conectar, receber, tocar com a tela apagada e confirmar. */
+    private void checkParentsAlarm(Context context) throws Exception {
+        String parent = server("/family", "", "{\"child\":\"Teste CI\"}").getString("token");
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                getUiAutomation().grantRuntimePermission(context.getPackageName(), "android.permission.POST_NOTIFICATIONS");
+            }
+            String code = server("/code", parent, "{\"role\":\"child\"}").getString("code");
+            Activity screen = launch(ParentsActivity.class, 1, false);
+            runOnMainSync(() -> {
+                ((TextView) screen.findViewById(R.id.linkCode)).setText(code);
+                screen.findViewById(R.id.linkConnect).performClick();
+            });
+            br.com.timerinfantil.link.LinkStore link = new br.com.timerinfantil.link.LinkStore(context);
+            await("Child phone connects with the code", 30, link::linked);
+            await("Child nickname received", 30, () -> link.child().equals("Teste CI"));
+
+            java.util.Calendar soon = java.util.Calendar.getInstance();
+            soon.add(java.util.Calendar.SECOND, 100); // sobra pelo menos 40 s para o alarme chegar
+            String date = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(soon.getTime());
+            String time = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(soon.getTime());
+            server("/alarm", parent, "{\"task\":\"teeth\",\"time\":\"" + time + "\",\"days\":0,\"date\":\"" + date + "\"}");
+            br.com.timerinfantil.link.SyncJob.now(context);
+            await("New alarm reaches the child phone", 30, () -> link.alarms().length() == 1);
+            runOnMainSync(screen::recreate);
+            waitForIdleSync();
+            screenshot("parents-linked");
+            shell("input keyevent KEYCODE_SLEEP");
+
+            android.app.NotificationManager notices = context.getSystemService(android.app.NotificationManager.class);
+            await("Alarm notifies on time with the screen off", 130, () -> notices.getActiveNotifications().length == 1);
+            String rang = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(new java.util.Date());
+            check(rang.equals(time), "Alarm rings in the chosen minute: " + time + " / " + rang);
+            shell("input keyevent KEYCODE_WAKEUP");
+            shell("wm dismiss-keyguard");
+            shell("cmd statusbar expand-notifications");
+            screenshot("parents-alarm");
+            shell("cmd statusbar collapse");
+            android.app.Notification notice = notices.getActiveNotifications()[0].getNotification();
+            check(notice.actions.length == 2, "Notification offers start and done");
+            notice.actions[1].actionIntent.send();
+            await("Done removes the notification", 10, () -> notices.getActiveNotifications().length == 0);
+            await("Parents see the task as done", 60, () -> {
+                org.json.JSONArray events = server("/state?day=" + date, parent, null).getJSONArray("events");
+                return events.length() == 2 && events.getJSONObject(1).getString("kind").equals("done");
+            });
+        } finally {
+            server("/family/delete", parent, "{}");
+        }
+        br.com.timerinfantil.link.SyncJob.now(context);
+        br.com.timerinfantil.link.LinkStore link = new br.com.timerinfantil.link.LinkStore(context);
+        await("Deleted family disconnects the child phone", 30, () -> !link.linked());
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
             Context context = getTargetContext();
-            for (String name : new String[]{"settings", "routine", "rewards"}) {
+            for (String name : new String[]{"settings", "routine", "rewards", "link"}) {
                 context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit();
             }
             // Old balances survive the new session protocol.
@@ -327,6 +413,7 @@ public class SmokeInstrumentation extends Instrumentation {
             check(answerDeadline.getLong(overdue) == originalEnd + 300_000,
                     "Restoring an overdue timer keeps the original five-minute cutoff");
             close(overdue);
+            if (parentsServer) checkParentsAlarm(context);
             result.putString("stream", checks + " device checks passed\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable error) {

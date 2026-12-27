@@ -15,6 +15,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import br.com.timerinfantil.R;
+import br.com.timerinfantil.link.AlarmReceiver;
+import br.com.timerinfantil.link.LinkStore;
 import br.com.timerinfantil.rewards.ProgressStore;
 
 public class TimerActivity extends LocalizedActivity {
@@ -54,6 +56,8 @@ public class TimerActivity extends LocalizedActivity {
                 sleepActivity ? Pet.Mood.SLEEPY : Pet.Mood.READY);
         if (sleepActivity) applyBedtimePalette();
         setupButtons();
+        // Aberto pelo aviso dos pais: tira o aviso para a tarefa não ser confirmada duas vezes.
+        AlarmReceiver.dismiss(this, getIntent().getStringExtra(AlarmReceiver.EXTRA_ALARM));
         sessionId = savedInstanceState == null ? null : savedInstanceState.getString("session");
         if (sessionId == null) {
             sessionId = new ProgressStore(this).beginSession();
@@ -362,5 +366,7 @@ public class TimerActivity extends LocalizedActivity {
         }
 
         rewardSaved = new ProgressStore(this).complete(sessionId, getIntent().getStringExtra(MainActivity.EXTRA_ACTIVITY_NAME));
+        if (rewardSaved) LinkStore.taskDone(this, getIntent().getStringExtra(MainActivity.EXTRA_ACTIVITY_NAME),
+                getIntent().getStringExtra(AlarmReceiver.EXTRA_ALARM));
     }
 }

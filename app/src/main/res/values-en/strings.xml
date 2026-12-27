@@ -82,4 +82,15 @@
   <string name="pet_mood_sad">Sad</string>
   <string name="pet_mood_sleepy">Sleepy</string>
   <string name="pet_description">%1$s, %2$s</string>
+  <string name="link_title">Connect to caregivers</string>
+  <string name="link_help">In Pet Hour Parents, tap Gerar código and enter the code here. The nickname, alarms and completed activities will be sent to caregivers over the internet.</string>
+  <string name="link_code">8-character code</string>
+  <string name="link_connect">Connect</string>
+  <string name="link_on">Connected as %1$s. Alarms received: %2$d.</string>
+  <string name="link_muted">Notifications are off on this phone. Your child will not see the alarms.</string>
+  <string name="link_allow">Open notification settings</string>
+  <string name="link_disconnect">Disconnect from caregivers</string>
+  <string name="link_offline">No connection. Check the internet and try again.</string>
+  <string name="link_channel">Caregiver reminders</string>
+  <string name="link_notice">Your pet is waiting. Shall we go together?</string>
 </resources>

@@ -7,9 +7,11 @@ import sys
 
 def main():
     runner = "br.com.timerinfantil.test/br.com.timerinfantil.tests.SmokeInstrumentation"
+    # --parents inclui o alarme de ponta a ponta, que usa o servidor publicado.
+    extra = ["-e", "parents", "true"] if "--parents" in sys.argv else []
     result = subprocess.run(
-        ["adb", "shell", "am", "instrument", "-w", runner],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
+        ["adb", "shell", "am", "instrument", "-w", *extra, runner],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=480,
         encoding="utf-8", errors="replace",
     )
     print(result.stdout, end="")
