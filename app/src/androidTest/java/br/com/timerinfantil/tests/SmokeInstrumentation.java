@@ -104,6 +104,30 @@ public class SmokeInstrumentation extends Instrumentation {
         return restored;
     }
 
+    private void sendPointer(long downTime, int action, Rect bounds) {
+        MotionEvent event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action,
+                bounds.centerX(), bounds.centerY(), 0);
+        try { sendPointerSync(event); } finally { event.recycle(); }
+    }
+
+    /**
+     * A row can be visible to accessibility while a system window still covers it for touch. Android then
+     * rejects the press without delivering it, so pressing again cannot tap twice.
+     */
+    private long pressWhenReachable(Rect bounds) {
+        long deadline = SystemClock.uptimeMillis() + 5000;
+        while (true) {
+            long downTime = SystemClock.uptimeMillis();
+            try {
+                sendPointer(downTime, MotionEvent.ACTION_DOWN, bounds);
+                return downTime;
+            } catch (IllegalArgumentException covered) {
+                if (SystemClock.uptimeMillis() >= deadline) throw covered;
+                SystemClock.sleep(100);
+            }
+        }
+    }
+
     private void chooseDialogItem(Activity home, int button, String label) {
         getUiAutomation();
         runOnMainSync(() -> home.findViewById(button).performClick());
@@ -129,13 +153,8 @@ public class SmokeInstrumentation extends Instrumentation {
         check(!bounds.isEmpty(), "Dialog choice visible: " + label);
         int dialogWindow = root.getWindowId();
         // List rows can handle touch even when their text node exposes no accessibility click action.
-        long downTime = SystemClock.uptimeMillis();
-        for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
-            MotionEvent event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action,
-                    bounds.centerX(), bounds.centerY(), 0);
-            sendPointerSync(event);
-            event.recycle();
-        }
+        long downTime = pressWhenReachable(bounds);
+        sendPointer(downTime, MotionEvent.ACTION_UP, bounds);
         long closeDeadline = SystemClock.uptimeMillis() + 5000;
         while (SystemClock.uptimeMillis() < closeDeadline) {
             AccessibilityNodeInfo active = getUiAutomation().getRootInActiveWindow();
