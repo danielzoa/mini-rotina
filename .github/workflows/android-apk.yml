@@ -1,7 +1,7 @@
 name: APK de teste Android
 on:
   pull_request:
-    branches: [main, design/mini-rotina-primeira-etapa]
+    branches: [main]
   workflow_dispatch:
     inputs:
       parents:
