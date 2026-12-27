@@ -6,3 +6,6 @@ CREATE TABLE IF NOT EXISTS alarms (id TEXT PRIMARY KEY, family TEXT NOT NULL, ta
 CREATE INDEX IF NOT EXISTS alarms_family ON alarms (family);
 CREATE TABLE IF NOT EXISTS events (id TEXT NOT NULL, family TEXT NOT NULL, alarm TEXT, task TEXT NOT NULL, label TEXT NOT NULL, kind TEXT NOT NULL, day TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (family, id));
 CREATE INDEX IF NOT EXISTS events_day ON events (family, day);
+CREATE TABLE IF NOT EXISTS accounts (email TEXT PRIMARY KEY, family TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS accounts_family ON accounts (family);
+CREATE TABLE IF NOT EXISTS logins (hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires INTEGER NOT NULL);

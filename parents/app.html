@@ -12,7 +12,7 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 DM,system-ui,sans-serif}
 main{width:min(100%,560px);margin:auto;padding:18px 20px calc(110px + env(safe-area-inset-bottom))}
 h1,h2{font:700 1em/1.02 Story,Georgia,serif;letter-spacing:-.04em;margin:0}
-h1{font-size:44px}h2{font-size:28px}
+h1{font-size:44px}#google{display:flex;align-items:center;justify-content:center;gap:11px}h2{font-size:28px}
 p{margin:8px 0}
 button,input{font:inherit;color:inherit}
 button{min-height:48px;padding:11px 22px;border:0;border-radius:40px;background:var(--gold);font-weight:700;cursor:pointer}
@@ -50,7 +50,7 @@ dialog::backdrop{background:#122c45aa}
 .chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);font-weight:700}
 #days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}#days button{padding:0}
 .row{display:flex;gap:10px;margin-top:24px}.row button{flex:1}
-.err{color:#a5311c;font-weight:700;min-height:25px}
+.err{color:#a5311c;font-weight:700;min-height:25px}#welcomeError{color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--ink);color:#fff;border-radius:18px;padding:12px 20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -59,15 +59,23 @@ dialog::backdrop{background:#122c45aa}
 <img class="art" src="https://pet-hour-studio.pages.dev/vale.webp" alt="Pingo e Tigrinho ao lado de um despertador vermelho.">
 <h1>O lembrete sai daqui.</h1>
 <p>Crie um alarme no seu celular e o pet avisa a criança no celular dela. Quando ela termina, você vê aqui.</p>
+<div id="signin"><button class="dark wide" id="google"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M24 20v8.5h12c-1 5-5.5 8.5-12 8.5a13 13 0 1 1 8.5-22.8l6.300-6.300A22 22 0 1 0 24 46c12.5 0 21.500-8.800 21.500-22 0-1.400-.1-2.700-.4-4z"/></svg> Entrar com Google</button>
+<button class="line wide" id="useEmail">Entrar com outro email</button></div>
+<form id="emailForm" hidden><label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+<label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" minlength="8" required>
+<button class="dark wide" value="in">Entrar</button><button class="line wide" value="up">Criar conta com este email</button>
+<button type="button" class="text wide" id="forgot">Esqueci a senha</button><button type="button" class="text wide" id="backSignin">Voltar</button></form>
+<div id="setup" hidden><p id="who"></p>
 <form id="create"><label for="child">Apelido da criança</label><input id="child" maxlength="24" autocomplete="off" required>
 <button class="dark wide">Começar</button></form>
-<button class="text wide" id="haveCode">Já uso com outra pessoa: tenho um código</button>
-<form id="join" hidden><label for="code">Código da família</label><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" required><button class="dark wide">Entrar na família</button></form>
+<button class="text wide" id="haveCode">O outro responsável já usa: tenho um código</button>
+<form id="join" hidden><label for="code">Código da família</label><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" required><button class="dark wide">Entrar na família</button></form></div>
 <p class="err" role="alert" id="welcomeError"></p>
 </main>
 <main id="home" hidden>
 <div class="top"><div class="logo"><img src="https://pet-hour-studio.pages.dev/pingo.webp" alt="">Pet Hour Parents</div><button class="line" id="family">Família</button></div>
 <div class="hero"><img id="mood" alt=""><div><h1 id="name"></h1><p id="seen" role="status"></p></div></div>
+<section class="pair" id="protect" hidden><h2>Guarde sua família</h2><p>Sem login, trocar ou perder este celular apaga seu acesso aos alarmes.</p><button class="dark" id="protectGo">Entrar com Google ou email</button></section>
 <section class="pair" id="pair" hidden><h2>Conecte o celular da criança</h2>
 <p>No Pet Hour dela, abra <b>Área dos pais</b> e digite este código em <b>Conectar aos pais</b>.</p>
 <div class="code" id="childCode" hidden></div><p id="codeInfo"></p><button class="dark" id="getCode">Gerar código</button></section>
@@ -85,18 +93,20 @@ dialog::backdrop{background:#122c45aa}
 <div class="row"><button type="button" class="line" id="closeEditor">Cancelar</button><button class="dark" id="save">Salvar</button></div>
 <button type="button" class="text wide" id="remove">Apagar alarme</button></form></dialog>
 <dialog id="familyBox" aria-labelledby="familyTitle"><h2 id="familyTitle">Família</h2>
-<p>Pai e mãe veem e mudam os mesmos alarmes. Gere um código e digite no outro celular, nesta mesma página.</p>
+<p id="emails"></p><p>Pai e mãe veem e mudam os mesmos alarmes. Gere um código: a outra pessoa entra com o email dela e digita o código.</p>
 <div class="code" id="parentCode" hidden></div><p id="parentInfo"></p><button class="dark" id="invite">Convidar outro responsável</button>
 <p><button class="text" id="unpair">Trocar o celular da criança</button></p>
+<p><button class="text" id="logout">Sair deste celular</button></p>
 <p><button class="text" id="wipe">Apagar a família e todos os dados</button></p>
-<p>Guardamos o apelido, os alarmes e as tarefas dos últimos 30 dias. Sem localização, fotos ou mensagens.</p>
+<p>Guardamos o email dos responsáveis, o apelido, os alarmes e as tarefas dos últimos 30 dias. Sem localização, fotos ou mensagens.</p>
 <div class="row"><button class="line" id="closeFamily">Fechar</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script nonce="%NONCE%">
 const $=id=>document.getElementById(id),SITE='https://pet-hour-studio.pages.dev/';
 const TASKS={teeth:'Escovar os dentes',school:'Ir para escola',room:'Arrumar quarto',homework:'Dever de casa',reading:'Leitura',sleep:'Dormir',custom:'Outra tarefa'};
 const DAYS=['D','S','T','Q','Q','S','S'],DAYNAMES=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],SHORT=['dom','seg','ter','qua','qui','sex','sáb'];
-let token=localStorage.getItem('token'),state=null,draft=null,timer;
+let token=localStorage.getItem('token'),state=null,draft=null,timer,ticket=null,protecting=false;
+const GOOGLE='%GOOGLE%',FIREBASE='%FIREBASE%',LOGIN=!!(GOOGLE||FIREBASE);
 const pad=n=>String(n).padStart(2,'0'),dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,clock=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const title=a=>a.task==='custom'?a.label:TASKS[a.task];
 function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
@@ -106,7 +116,8 @@ async function call(path,data){
  const out=await r.json().catch(()=>({}));
  if(r.status===401&&token){token=null;localStorage.removeItem('token');show()}
  if(!r.ok)throw Error(out.error||'O servidor falhou. Tente de novo.');return out}
-function show(){$('welcome').hidden=!!token;$('home').hidden=!token||!state}
+function show(){const home=token&&!protecting;$('welcome').hidden=!!home;$('home').hidden=!home||!state;
+ $('signin').hidden=!LOGIN||!!ticket||!$('emailForm').hidden;$('google').hidden=!GOOGLE;$('useEmail').hidden=!FIREBASE;$('setup').hidden=LOGIN&&!ticket}
 async function load(quiet){if(!token)return show();try{state=await call('/state?day='+dayKey(new Date()));render();show()}catch(e){if(!quiet||!state)toast(e.message);if(!state&&token)setTimeout(load,5000)}}
 function when(a){if(!a.days)return a.date===dayKey(new Date())?'só hoje':'só em '+a.date.slice(8)+'/'+a.date.slice(5,7);if(a.days===127)return'todo dia';if(a.days===62)return'segunda a sexta';return SHORT.filter((_,i)=>a.days>>i&1).join(', ')}
 function row(a,info,end){const open=el('button',{className:'open',type:'button'},el('time',{textContent:a.time}),el('span',{},el('b',{textContent:title(a)}),el('small',{textContent:info})));
@@ -116,7 +127,8 @@ function render(){
  $('name').textContent=state.child;
  const minutes=device?Math.floor((state.now-device.seen)/6e4):0;
  $('seen').textContent=!device?'Celular ainda não conectado':minutes<2?'Celular conectado agora':minutes<60?`Celular visto há ${minutes} min`:minutes<1440?`Celular visto há ${Math.floor(minutes/60)} h`:`Sem contato há ${Math.floor(minutes/1440)} dia(s)`;
- $('pair').hidden=!!device;$('unpair').hidden=!device;
+ $('protect').hidden=!LOGIN||state.emails.length>0;$('emails').textContent=state.emails.length?'Entram nesta família: '+state.emails.join(', ')+'.':'';
+ $('pair').hidden=!!device;$('unpair').hidden=!device;$('logout').hidden=!state.emails.length;
  const used=new Set(),rows=[];
  for(const a of alarms){if(!a.active||!(a.days?a.days>>now.getDay()&1:a.date===key))continue;
   const mine=events.filter(e=>e.alarm===a.id),done=mine.find(e=>e.kind==='done')||events.find(e=>e.kind==='done'&&!e.alarm&&!used.has(e)&&e.task===a.task&&a.task!=='custom'),seen=mine.find(e=>e.kind==='shown');
@@ -143,9 +155,29 @@ DAYS.forEach((d,i)=>{const b=el('button',{type:'button',textContent:d,onclick(){
 $('time').oninput=paint;$('add').onclick=()=>edit();$('closeEditor').onclick=()=>$('editor').close();
 $('alarmForm').onsubmit=e=>{e.preventDefault();act($('save'),async()=>{await call('/alarm',{...draft,label:draft.task==='custom'?$('label').value:'',time:$('time').value,active:true,date:draft.days?null:dayKey(onceDate())});$('editor').close();toast('Alarme salvo. O celular da criança costuma receber em até 15 minutos, ou ao abrir o Pet Hour.');await load()},$('editorError'))};
 $('remove').onclick=()=>act($('remove'),async()=>{await call('/alarm/delete',{id:draft.id});$('editor').close();toast('Alarme apagado.');await load()},$('editorError'));
-const enter=async out=>{token=out.token;localStorage.setItem('token',token);await load()};
-$('create').onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>enter(await call('/family',{child:$('child').value})),$('welcomeError'))};
-$('join').onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>enter(await call('/join',{code:$('code').value,role:'parent'})),$('welcomeError'))};
+const enter=async out=>{token=out.token;ticket=null;protecting=false;localStorage.setItem('token',token);await load()};
+async function finish(t){const r=await call('/login/finish',{ticket:t});
+ if(r.token)return enter(r);
+ $('emailForm').hidden=true;
+ if(r.linked){protecting=false;await load();toast('Pronto. Agora sua família está ligada ao seu email.');return}
+ ticket=t;$('who').textContent='Você entrou como '+r.email+'.';show();$('child').focus()}
+const REASONS={EMAIL_EXISTS:'Esse email já tem conta. Toque em Entrar.',INVALID_LOGIN_CREDENTIALS:'Email ou senha incorretos.',INVALID_PASSWORD:'Email ou senha incorretos.',EMAIL_NOT_FOUND:'Email ou senha incorretos.',INVALID_EMAIL:'Confira o email.',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Espere um pouco.',WEAK_PASSWORD:'Use uma senha com pelo menos 8 caracteres.',PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Use uma senha mais forte, com letras e números.'};
+async function firebase(action,data){let r;try{r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+action+'?key='+FIREBASE,{method:'POST',headers:{'content-type':'application/json','X-Firebase-Locale':'pt-BR'},body:JSON.stringify(data)})}catch{throw Error('Sem conexão. Confira a internet.')}
+ const out=await r.json().catch(()=>({}));if(!r.ok)throw Error(REASONS[(out.error?.message||'').split(' ')[0]]||'O login por email falhou. Tente de novo.');return out}
+$('google').onclick=()=>location.assign('/login/google');
+$('useEmail').onclick=()=>{$('emailForm').hidden=false;show();$('email').focus()};
+$('backSignin').onclick=()=>{$('emailForm').hidden=true;$('welcomeError').textContent='';if(protecting&&!GOOGLE)protecting=false;show()};
+$('protectGo').onclick=()=>{protecting=true;show();scrollTo(0,0)};
+const verify=idToken=>firebase('sendOobCode',{requestType:'VERIFY_EMAIL',idToken});
+const CHECK='Enviamos um link para o seu email. Abra o link e depois toque em Entrar. Veja também o spam.';
+$('emailForm').onsubmit=e=>{e.preventDefault();const b=e.submitter,data={email:$('email').value.trim(),password:$('password').value,returnSecureToken:true};act(b,async()=>{
+ if(b.value==='up'){const u=await firebase('signUp',data);await verify(u.idToken);throw Error(CHECK)}
+ const u=await firebase('signInWithPassword',data),{users}=await firebase('lookup',{idToken:u.idToken});
+ if(!users[0].emailVerified){await verify(u.idToken);throw Error(CHECK)}
+ $('password').value='';await finish((await call('/login/email',{idToken:u.idToken})).ticket)},$('welcomeError'))};
+$('forgot').onclick=()=>act($('forgot'),async()=>{if(!$('email').reportValidity())return;await firebase('sendOobCode',{requestType:'PASSWORD_RESET',email:$('email').value.trim()});throw Error('Se esse email tiver conta, o link para trocar a senha chega em instantes.')},$('welcomeError'));
+$('create').onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>enter(await call('/family',{child:$('child').value,ticket})),$('welcomeError'))};
+$('join').onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>enter(await call('/join',{code:$('code').value,role:'parent',ticket})),$('welcomeError'))};
 $('haveCode').onclick=()=>{$('join').hidden=false;$('haveCode').hidden=true;$('code').focus()};
 const code=(button,role,box,info)=>button.onclick=()=>act(button,async()=>{const r=await call('/code',{role});box.textContent=r.code.slice(0,4)+' '+r.code.slice(4);box.hidden=false;info.textContent=`Vale por ${r.minutes} minutos e só uma vez.`;button.textContent='Gerar outro código'});
 code($('getCode'),'child',$('childCode'),$('codeInfo'));code($('invite'),'parent',$('parentCode'),$('parentInfo'));
@@ -153,7 +185,10 @@ $('family').onclick=()=>$('familyBox').showModal();$('closeFamily').onclick=()=>
 // Pede um segundo toque em vez de abrir uma janela do navegador.
 const twice=(b,ask,fn)=>{const first=b.textContent;b.onclick=()=>{if(b.dataset.sure){act(b,fn);delete b.dataset.sure;b.textContent=first}else{b.dataset.sure=1;b.textContent=ask;setTimeout(()=>{delete b.dataset.sure;b.textContent=first},5000)}}};
 twice($('unpair'),'Toque de novo para desconectar o celular atual',async()=>{await call('/device/delete',{});$('familyBox').close();await load()});
+twice($('logout'),'Toque de novo para sair',async()=>{await call('/logout',{});localStorage.removeItem('token');location.reload()});
 twice($('wipe'),'Toque de novo para apagar tudo, sem volta',async()=>{await call('/family/delete',{});localStorage.removeItem('token');location.reload()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});setInterval(()=>{if(!document.hidden)load(true)},20000);
-show();load();
+const back=location.hash.slice(1);if(back)history.replaceState(null,'','/');
+if(back.startsWith('login='))finish(back.slice(6)).catch(e=>{$('welcomeError').textContent=e.message;toast(e.message);show();load()});
+else{if(back==='login-erro')$('welcomeError').textContent='O login com Google não foi concluído. Tente de novo.';show();load()}
 </script></body></html>

@@ -1,6 +1,7 @@
 // Pet Hour Parents: serve o app dos pais e guarda alarmes e tarefas feitas de cada família.
-// Sem conta nem e-mail: cada celular recebe um token, e códigos curtos ligam novos celulares.
+// O responsável entra com Google ou email; cada celular recebe um token. O da criança entra só com um código curto.
 import page from './app.html';
+import { createLogin } from './login.js';
 
 const TASKS = ['teeth', 'school', 'room', 'homework', 'reading', 'sleep', 'custom'];
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 símbolos, sem 0/O nem 1/I/L
@@ -13,6 +14,8 @@ const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart
 const secret = () => hex(crypto.getRandomValues(new Uint8Array(32)));
 const digest = async text => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
 const text = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+const login = createLogin({ secret, digest, Fail });
 
 function newCode() {
   let code = '';
@@ -36,6 +39,13 @@ async function addToken(db, family, role) {
   const token = secret();
   await db.prepare('INSERT INTO tokens VALUES (?,?,?,?)').bind(await digest(token), family, role, Date.now()).run();
   return token;
+}
+
+// Liga o email à família para o responsável recuperar tudo em outro celular.
+async function linkAccount(db, ticket, family) {
+  const email = await login.emailOf(db, ticket, true);
+  const row = await db.prepare('INSERT INTO accounts VALUES (?,?) ON CONFLICT(email) DO UPDATE SET email=email RETURNING family').bind(email, family).first();
+  if (row.family !== family) throw new Fail(409, 'Esse email já está em outra família.');
 }
 
 async function session(request, db, role) {
@@ -68,14 +78,16 @@ async function api(request, env, url) {
   const db = env.DB;
   const route = `${request.method} ${url.pathname.slice(4)}`;
 
-  if (route === 'POST /family' || route === 'POST /join') {
+  if (['POST /family', 'POST /join', 'POST /login/email'].includes(route)) {
     const ip = request.headers.get('cf-connecting-ip') || 'local';
     if (env.LIMIT && !(await env.LIMIT.limit({ key: ip })).success) throw new Fail(429, 'Muitas tentativas. Espere um minuto.');
   }
   if (route === 'POST /family') {
-    const child = text((await body(request)).child, 24);
+    const data = await body(request);
+    const child = text(data.child, 24);
     if (!child) throw new Fail(400, 'Escreva um apelido.');
     const id = crypto.randomUUID();
+    if (data.ticket) await linkAccount(db, data.ticket, id);
     await db.prepare('INSERT INTO families VALUES (?,?,?)').bind(id, child, Date.now()).run();
     return json({ token: await addToken(db, id, 'parent') });
   }
@@ -86,8 +98,25 @@ async function api(request, env, url) {
     // DELETE ... RETURNING garante uso único mesmo com dois pedidos ao mesmo tempo.
     const row = await db.prepare('DELETE FROM codes WHERE code=? AND role=? AND expires>? RETURNING family').bind(code, role, Date.now()).first();
     if (!row) throw new Fail(404, 'Código errado ou vencido. Peça outro.');
+    if (role === 'parent' && data.ticket) await linkAccount(db, data.ticket, row.family);
     if (role === 'child') await db.prepare("DELETE FROM tokens WHERE family=? AND role='child'").bind(row.family).run();
     return json({ token: await addToken(db, row.family, role) });
+  }
+
+  if (route === 'POST /login/email') return json({ ticket: await login.emailTicket(env, text((await body(request)).idToken, 4000)) });
+  if (route === 'POST /login/finish') {
+    const { ticket } = await body(request);
+    const email = await login.emailOf(db, ticket);
+    const account = await db.prepare('SELECT family FROM accounts WHERE email=?').bind(email).first();
+    // Quem já usava só por código mantém a família: o login é ligado a ela.
+    const current = request.headers.get('authorization') ? await session(request, db, 'parent').catch(() => null) : null;
+    if (current) {
+      await linkAccount(db, ticket, current);
+      return json({ linked: true });
+    }
+    if (!account) return json({ email, needsFamily: true });
+    await login.emailOf(db, ticket, true);
+    return json({ token: await addToken(db, account.family, 'parent') });
   }
 
   if (route === 'POST /sync') { // celular da criança
@@ -110,7 +139,8 @@ async function api(request, env, url) {
     const { child } = await db.prepare('SELECT child FROM families WHERE id=?').bind(family).first();
     const device = await db.prepare("SELECT seen FROM tokens WHERE family=? AND role='child'").bind(family).first();
     const events = (await db.prepare('SELECT alarm,task,label,kind,at FROM events WHERE family=? AND day=? ORDER BY at').bind(family, day).all()).results;
-    return json({ child, device, events, alarms: await listAlarms(db, family), now: Date.now() });
+    const emails = (await db.prepare('SELECT email FROM accounts WHERE family=? ORDER BY email').bind(family).all()).results.map(r => r.email);
+    return json({ child, device, events, emails, alarms: await listAlarms(db, family), now: Date.now() });
   }
   if (route === 'POST /alarm') {
     const data = await body(request);
@@ -144,8 +174,12 @@ async function api(request, env, url) {
     await db.prepare("DELETE FROM tokens WHERE family=? AND role='child'").bind(family).run();
     return json({ ok: true });
   }
+  if (route === 'POST /logout') {
+    await db.prepare('DELETE FROM tokens WHERE hash=?').bind(await digest(request.headers.get('authorization').slice(7))).run();
+    return json({ ok: true });
+  }
   if (route === 'POST /family/delete') {
-    await db.batch([...['tokens', 'codes', 'alarms', 'events'].map(t => db.prepare(`DELETE FROM ${t} WHERE family=?`).bind(family)),
+    await db.batch([...['tokens', 'codes', 'alarms', 'events', 'accounts'].map(t => db.prepare(`DELETE FROM ${t} WHERE family=?`).bind(family)),
       db.prepare('DELETE FROM families WHERE id=?').bind(family)]);
     return json({ ok: true });
   }
@@ -171,13 +205,14 @@ export default {
         return json({ error: 'O servidor falhou. Tente de novo.' }, 500);
       }
     }
+    if (url.pathname === '/login/google' && env.GOOGLE_CLIENT_ID) return request.method === 'POST' ? login.googleFinish(request, env, url) : login.googleStart(env, url);
     if (url.pathname === '/manifest.webmanifest') return Response.json(manifest, { headers: { 'content-type': 'application/manifest+json' } });
     if (url.pathname === '/icon.svg') return new Response(icon, { headers: { 'content-type': 'image/svg+xml' } });
     if (url.pathname !== '/') return Response.redirect(url.origin + '/', 302);
     const nonce = secret().slice(0, 32);
-    return new Response(page.replaceAll('%NONCE%', nonce), { headers: {
+    return new Response(page.replaceAll('%NONCE%', nonce).replace('%GOOGLE%', env.GOOGLE_CLIENT_ID ? '1' : '').replace('%FIREBASE%', env.FIREBASE_KEY || ''), { headers: {
       'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff',
-      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; font-src ${SITE}; img-src 'self' ${SITE}; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; font-src ${SITE}; img-src 'self' ${SITE}; connect-src 'self' https://identitytoolkit.googleapis.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
     } });
   },
 };
