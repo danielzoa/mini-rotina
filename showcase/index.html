@@ -3,10 +3,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pet Hour • Uma tarefa de cada vez</title>
 <meta name="description" content="Conheça o Pingo e experimente uma rotina infantil com pets, tempo visual e uma pausa para o soninho.">
-<meta name="theme-color" content="#fff8e9"><link rel="icon" href="pingo.webp"><link rel="stylesheet" href="book.css"><script src="play.js" defer></script>
+<meta name="theme-color" content="#fff8e9"><link rel="icon" href="pingo.webp"><link rel="stylesheet" href="book.css"><link rel="stylesheet" href="apps.css"><script src="play.js" defer></script>
 </head><body id="inicio">
 <header><a class="logo" href="#inicio"><img src="pingo.webp" alt="">Pet Hour</a>
-<nav><a href="#turma">Os pets</a><a href="#rotina">Como funciona</a><a href="#piloto">Investidores</a></nav>
+<nav><a href="#turma">Os pets</a><a href="#rotina">Como funciona</a><a href="#baixar">Baixar</a><a href="#piloto">Investidores</a></nav>
 <button class="dark" data-play>Testar agora <span>↗</span></button></header>
 <main>
 <section class="hero">
@@ -39,17 +39,28 @@
 <article><b>03</b><h3>O dia desacelera</h3><p>No soninho, o pet se enrosca e a tela escurece. No Android, uma canção acompanha a hora de dormir, sem alarme no fim.</p></article></div>
 <button data-play>Simular uma rotina <span>→</span></button>
 </section>
+<section id="baixar"><div class="wrap">
+<div class="tag"><i></i> BAIXAR</div>
+<h2>Um para a criança,<br>outro para os pais.</h2>
+<div class="apps">
+<article><img src="pingo.webp" alt=""><h3>Pet Hour</h3><p>Para o celular Android da criança. O pet avisa a hora, acompanha a tarefa e comemora no fim.</p>
+<a class="get" href="https://github.com/danielzoa/mini-rotina/releases/download/v2.3-preview/PetHour-2.3-preview.apk">Baixar para Android</a>
+<small>Prévia 2.3, fora da Play Store. O Android vai pedir para você permitir a instalação.</small></article>
+<article><img src="pet_tiger_affection.webp" alt=""><h3>Pet Hour Parents</h3><p>Para o celular do pai e da mãe. Crie os alarmes e veja o que a criança já fez.</p>
+<a class="get" href="https://pet-hour-parents.danielzoa3.workers.dev">Abrir o Parents</a>
+<small>Funciona em Android e iPhone. Para instalar, abra o menu do navegador e toque em “Adicionar à tela de início”.</small></article>
+</div></div></section>
 <section id="piloto"><div class="wrap">
 <div class="tag"><i></i> PARA INVESTIDORES</div>
 <h2>Uma pergunta para sete noites.</h2>
 <p class="lead">Quando a criança vê o próximo passo e o tempo que falta, a família precisa repetir menos lembretes?</p>
-<details open><summary>O que já dá para demonstrar</summary><p>A prévia Android 2.1.2 traz tarefas com tempo ajustável, estrelas e rotinas locais em português e inglês. A versão 2.2 em revisão reúne seis pets, quatro expressões e soninho. A demonstração deste site é uma simulação curta e silenciosa.</p></details>
+<details open><summary>O que já dá para demonstrar</summary><p>A prévia Android 2.3 traz tarefas com tempo ajustável, estrelas, seis pets, quatro expressões e soninho, em português e inglês. Com o Pet Hour Parents, os responsáveis criam alarmes e veem as tarefas concluídas. A demonstração deste site é uma simulação curta e silenciosa.</p></details>
 <details><summary>Como testar com famílias</summary><p>Proposta de piloto com 10 famílias. Nas duas primeiras noites, o responsável conta os lembretes sem o app. Nas cinco seguintes, repete a mesma rotina com o Pet Hour. Vamos comparar os lembretes por tarefa e registrar quantas famílias voltam na última noite. Sem nomes, fotos ou gravações das crianças.</p></details>
 <details><summary>Hipótese de receita e parceria</summary><p>Manter a rotina básica gratuita e testar, com os adultos, interesse em uma compra única de coleções de cenários e histórias. Buscamos um parceiro para organizar o piloto e avaliar acessibilidade. Preço, adesão e receita ainda precisam ser validados.</p></details>
 <button id="print">Salvar apresentação em PDF <span>↓</span></button>
 </div></section>
 </main>
-<footer><a class="logo" href="#inicio"><img src="pingo.webp" alt="">Pet Hour</a><a href="#piloto">Investidores</a><a href="#inicio">Voltar ao topo ↑</a></footer>
+<footer><a class="logo" href="#inicio"><img src="pingo.webp" alt="">Pet Hour</a><a href="#baixar">Baixar</a><a href="#piloto">Investidores</a><a href="#inicio">Voltar ao topo ↑</a></footer>
 <dialog aria-labelledby="task"><form method="dialog"><button aria-label="Fechar" id="exit">×</button></form>
 <small>DEMONSTRAÇÃO • SEM ÁUDIO</small><h3 id="task"></h3><p id="stage"></p>
 <div id="ring"><img id="friend" alt=""></div><strong id="time"></strong><p id="hint" role="status"></p>
