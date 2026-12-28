@@ -24,6 +24,7 @@ import org.json.JSONObject;
 public final class FamilyMessages {
     private static final String CHANNEL = "family_messages";
     private static final int NOTICE = 4;
+    private static long pushedAt;
     private static final String[] REPLIES = {"ok", "callme", "help", "love"};
     private final Activity screen;
     private final LinkStore store;
@@ -148,7 +149,11 @@ public final class FamilyMessages {
     }
 
     /** A prévia da tela bloqueada não expõe o conteúdo. */
-    static void notifyParentMessage(Context context, long expires) {
+    static void notifyParentMessage(Context context, long expires, boolean fromPush) {
+        // O aviso do Firebase e a busca que ele dispara falam do mesmo recado: só o primeiro toca.
+        long now = android.os.SystemClock.elapsedRealtime();
+        boolean repeated = !fromPush && pushedAt > 0 && now - pushedAt < 60000L;
+        pushedAt = fromPush ? now : 0;
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= 24 && !manager.areNotificationsEnabled()) return;
         Context words = AlarmReceiver.localized(context);
@@ -161,7 +166,7 @@ public final class FamilyMessages {
         PendingIntent home = PendingIntent.getActivity(context, NOTICE, new Intent(context, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT), PendingIntent.FLAG_IMMUTABLE);
         manager.notify(NOTICE, notice.setSmallIcon(R.drawable.ic_notification).setAutoCancel(true)
-                .setContentTitle(words.getString(R.string.family_notice)).setContentIntent(home).build());
+                .setOnlyAlertOnce(repeated).setContentTitle(words.getString(R.string.family_notice)).setContentIntent(home).build());
     }
 
     static void dismiss(Context context) { context.getSystemService(NotificationManager.class).cancel(NOTICE); }
