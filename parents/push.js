@@ -45,8 +45,14 @@ export async function notifyFamily(env, family, sender, childDevice) {
     const response = await fetch('https://fcm.googleapis.com/v1/projects/'+encodeURIComponent(credentials.project_id)+'/messages:send',{
       method:'POST',headers:{authorization:'Bearer '+access,'content-type':'application/json'},body:JSON.stringify({message})
     });
-    if (response.status===404) await env.DB.prepare('DELETE FROM push_devices WHERE device=? AND registration=?').bind(device,registration).run();
-    else if (!response.ok) throw new Error('Entrega Firebase '+response.status);
+    if (response.status===404) {
+      await env.DB.prepare('DELETE FROM push_devices WHERE device=? AND registration=?').bind(device,registration).run();
+      console.info('Registro de aviso expirado',role);
+    } else if (!response.ok) {
+      console.warn('Firebase recusou aviso',role,response.status);
+    } else {
+      console.info('Firebase aceitou aviso',role);
+    }
   }));
 }
 export const webConfig = {"apiKey":"AIzaSyAE0HGjEG6W6e7NX-L9dkqBCB8SaZccq0g","projectId":"pet-hour","messagingSenderId":"439894114512","appId":"1:439894114512:web:6dd9fb4e984b154eb19ed5"};

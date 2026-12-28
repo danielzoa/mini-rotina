@@ -1,6 +1,6 @@
 # Pet Hour | Acompanhamento e contato com a criança
 
-Implementação local de 27/12/2026, base `39d2458`. Os dez cenários identificados na revisão receberam correções. O painel e a API foram publicados no Cloudflare. A versão Android desta rodada é 2.4-preview, código 8.
+Implementação local de 27/12/2026, base `39d2458`. Os dez cenários identificados na revisão receberam correções. O painel e a API foram publicados no Cloudflare. A versão Android desta rodada é 2.4-preview, código 8. [Prévia no GitHub](https://github.com/danielzoa/pet-hour/releases/tag/v2.4-preview) · [Alterações no PR 14](https://github.com/danielzoa/pet-hour/pull/14)
 
 [Ver tela da criança](validacao-pais/recado-crianca.png) · [Ver painel dos pais](validacao-pais/recados-pais.png) · [Testar localmente](../parents/README.md)
 
@@ -28,7 +28,8 @@ Implementação local de 27/12/2026, base `39d2458`. Os dez cenários identifica
 - APK de prévia compilado e assinatura de teste verificada. O APK da pasta de entrega aponta para o HTTPS configurado no projeto. O painel publicado disponibiliza o pareamento e a comunicação familiar.
 - 15 testes de progresso, 10 de horário, lint com 0 erros e 27 avisos. A suíte de 173 verificações em Android API 36 inclui as 151 originais. A integração foi executada com Worker local e dados fictícios.
 - Miniflare, D1 local e Chromium validaram o painel, o login simulado, dois responsáveis, recados, vencimento, desconexão, troca de aparelho, fuso e reenvio de 100 registros. O agrupamento de escritas da fila foi validado pela suíte web.
-- Pendentes a discagem em celular físico, TalkBack manual, economia de bateria real, navegação privada, recebimento em navegadores móveis e credenciais reais de produção. Nenhuma ligação real foi feita.
+- Na versão 2.4, foram aprovadas 165 verificações Android com uma família fictícia no serviço publicado. O teste confirmou a instalação sobre a 2.3, o código de acesso, o registro no Firebase e o recado com a tela apagada. No Edge, um recado disparou um aviso com a aba do painel fechada. No Chrome de teste, o cadastro e o aceite pelo Firebase funcionaram. A exibição ainda precisa ser confirmada nesse navegador.
+- Pendentes a discagem em celular físico, TalkBack manual, economia de bateria real e recebimento em navegadores móveis. Nenhuma ligação real foi feita.
 
 ## Como continuar com Sol 6.2 médio
 
