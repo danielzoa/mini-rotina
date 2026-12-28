@@ -388,6 +388,10 @@ public class SmokeInstrumentation extends Instrumentation {
             Context context = getTargetContext();
             // Um aviso do sistema ("não está respondendo") em emulador lento cobriria os diálogos do app.
             shell("settings put global hide_error_dialogs 1");
+            // O pedido de avisos ao iniciar um timer cobriria as telas em teste.
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                getUiAutomation().grantRuntimePermission(context.getPackageName(), "android.permission.POST_NOTIFICATIONS");
+            }
             for (String name : new String[]{"settings", "routine", "rewards", "link"}) {
                 context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit();
             }

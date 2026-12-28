@@ -3,7 +3,7 @@
   <string name="app_name">Pet Hour</string>
   <string name="home_subtitle">Choose an activity to begin.</string>
   <string name="activity_default">Activity</string>
-  <string name="activity_brush_teeth">🪥 Brush teeth</string>
+  <string name="activity_brush_teeth">😁 Brush teeth</string>
   <string name="activity_school">🎒 Go to school</string>
   <string name="activity_clean_room">🏠 Tidy the room</string>
   <string name="activity_homework">✏️ Homework</string>
