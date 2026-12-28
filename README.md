@@ -10,7 +10,7 @@ Open `showcase/index.html` locally. The demo runs offline with three 10-second t
 
 From brushing teeth to bedtime, Pet Hour shows kids what comes next and how much time is left. Caregivers can adjust the order and length of activities, and kids get gentle encouragement along the way.
 
-[Download the Android preview](https://github.com/danielzoa/pet-hour/releases/tag/v2.1.2-preview) · [Guia em português](docs/marketing/OPORTUNIDADE.md) · [Build locally](#run-locally) · [Contribute](CONTRIBUTING.md)
+[Android previews](https://github.com/danielzoa/pet-hour/releases) · [Pet Hour Parents](https://pet-hour-parents.danielzoa3.workers.dev) · [Guia em português](docs/marketing/OPORTUNIDADE.md) · [Build locally](#run-locally) · [Contribute](CONTRIBUTING.md)
 
 ## What families can do today
 

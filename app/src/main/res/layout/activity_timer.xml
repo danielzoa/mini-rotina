@@ -57,6 +57,9 @@
         android:visibility="gone"
         android:text="@string/sleep_no" />
 
+        <Button android:id="@+id/buttonFamily" style="@style/SecondaryActionButton"
+            android:layout_marginTop="8dp" android:minHeight="56dp" android:visibility="gone"
+            android:accessibilityLiveRegion="polite" android:text="@string/family_talk" />
     <Button
         android:id="@+id/buttonBackHome"
         style="@style/SecondaryActionButton"

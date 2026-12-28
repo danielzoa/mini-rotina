@@ -22,7 +22,7 @@ import org.json.JSONObject;
 
 /** Troca dados com o Pet Hour Parents. O Android escolhe a hora exata do job periódico (mínimo de 15 min). */
 public final class SyncJob extends JobService {
-    private static final int PERIODIC = 41, NOW = 42;
+    private static final int PERIODIC = 41, NOW = 42, REMOVE = 43;
 
     /** Resultado entregue na thread da tela; error é nulo quando deu certo. */
     public interface Result { void done(String error); }
@@ -46,16 +46,51 @@ public final class SyncJob extends JobService {
     @Override public boolean onStartJob(JobParameters params) {
         new Thread(() -> {
             boolean retry = false;
-            try { sync(this); }
+            try {
+                if (params.getJobId() == REMOVE) revokePending(this);
+                else sync(this);
+            }
             catch (IOException | JSONException error) {
                 Log.w("PetHour", "Sincronização adiada", error);
-                retry = params.getJobId() == NOW;
+                retry = params.getJobId() != PERIODIC;
             }
             jobFinished(params, retry);
         }).start();
         return true;
     }
-    @Override public boolean onStopJob(JobParameters params) { return params.getJobId() == NOW; }
+    @Override public boolean onStopJob(JobParameters params) { return params.getJobId() != PERIODIC; }
+
+    public static void enablePush(Context context) {
+        FamilyPushService.register(context.getApplicationContext());
+    }
+
+    static void registerPush(Context context, String generation, String registration) {
+        Context app = context.getApplicationContext();
+        LinkStore store = new LinkStore(app);
+        if (!generation.equals(store.generation())) return;
+        android.content.SharedPreferences prefs = app.getSharedPreferences("link", MODE_PRIVATE);
+        if (registration.equals(prefs.getString("push_sent", ""))) return;
+        String token;
+        synchronized (LinkStore.class) {
+            if (!generation.equals(store.generation())) return;
+            token = store.token();
+        }
+        if (token == null) return;
+        background(error -> {
+            if (error == null && generation.equals(store.generation())) prefs.edit().putString("push_sent", registration).apply();
+        }, () -> post("/child/push", token, new JSONObject().put("registration", registration)));
+    }
+
+    /** Valida o código do responsável para o vínculo que abriu a solicitação. */
+    public static void unlockSettings(Context context, String code, String generation, Result result) {
+        LinkStore store = new LinkStore(context.getApplicationContext());
+        background(result, () -> {
+            String token = store.token();
+            if (token == null || !generation.equals(store.generation())) throw new IOException();
+            post("/child/settings", token, new JSONObject().put("code", code));
+            if (!generation.equals(store.generation())) throw new IOException();
+        });
+    }
 
     public static void connect(Context context, String code, Result result) {
         Context app = context.getApplicationContext();
@@ -64,14 +99,53 @@ public final class SyncJob extends JobService {
             new LinkStore(app).connect(answer.getString("token"));
             sync(app);
             periodic(app);
+            enablePush(app);
         });
     }
 
+    /** Desliga localmente até sem rede. O job só revoga a credencial anterior. */
     public static void disconnect(Context context) {
+        synchronized (LinkStore.class) {
+            String token = new LinkStore(context).token();
+            if (token == null) return;
+            context.getSharedPreferences("unlink", MODE_PRIVATE).edit().putBoolean(token, true).commit();
+            clearLocal(context);
+            jobs(context).schedule(job(context, REMOVE).setPersisted(true).build());
+        }
+    }
+
+    private static void clearLocal(Context context) {
         AlarmReceiver.cancelAll(context);
+        FamilyMessages.dismiss(context);
         new LinkStore(context).clear();
         jobs(context).cancel(PERIODIC);
         jobs(context).cancel(NOW);
+    }
+
+    private static void revokePending(Context context) throws IOException, JSONException {
+        android.content.SharedPreferences pending = context.getSharedPreferences("unlink", MODE_PRIVATE);
+        for (String token : pending.getAll().keySet()) {
+            try { post("/child/disconnect", token, new JSONObject()); }
+            catch (ServerError error) { if (error.status != 401) throw error; }
+            pending.edit().remove(token).apply();
+        }
+    }
+
+    public static void send(Context context, String phrase, String pairing, Result result) {
+        Context app = context.getApplicationContext();
+        background(result, () -> sendMessage(app, phrase, pairing));
+    }
+
+    // Compartilha a fila com sync para uma resposta antiga não substituir mensagens novas.
+    private static synchronized void sendMessage(Context context, String phrase, String pairing) throws IOException, JSONException {
+        LinkStore store = new LinkStore(context);
+        String token = store.token();
+        if (token == null || pairing.isEmpty() || !pairing.equals(store.pairing())) throw new IOException();
+        JSONObject answer = post("/child/message", token, new JSONObject().put("phrase", phrase)
+                .put("id", java.util.UUID.randomUUID().toString()).put("pairing", pairing));
+        if (!token.equals(store.token())) throw new IOException();
+        store.saveMessages(token, pairing, answer.getJSONArray("messages"));
+        now(context);
     }
 
     private interface Work { void run() throws IOException, JSONException; }
@@ -92,21 +166,55 @@ public final class SyncJob extends JobService {
         LinkStore store = new LinkStore(context);
         String token = store.token();
         if (token == null) return;
-        JSONArray sent = store.pending();
-        JSONObject answer;
-        try { answer = post("/sync", token, new JSONObject().put("events", sent)); }
-        catch (ServerError refused) {
-            if (refused.status != 401) throw refused;
-            // Os pais trocaram o celular ou apagaram a família: para de avisar aqui.
-            if (token.equals(store.token())) disconnect(context);
-            return;
+        // No máximo uma segunda chamada para confirmar a agenda e recados recém-gravados.
+        for (int pass = 0; pass < 2; pass++) {
+            JSONArray sent, previous, received = new JSONArray();
+            JSONObject data;
+            synchronized (LinkStore.class) {
+                if (!token.equals(store.token())) return;
+                sent = store.pending();
+                previous = store.messages();
+                data = new JSONObject().put("events", sent).put("receipts", store.receipts());
+            }
+            for (int i = 0; i < previous.length(); i++) {
+                JSONObject item = previous.getJSONObject(i);
+                if ("parent".equals(item.optString("sender")) && item.isNull("received")) received.put(item.getString("id"));
+            }
+            data.put("notify", AlarmReceiver.canNotify(context)).put("chat", true)
+                    .put("zone", java.util.TimeZone.getDefault().getID()).put("received", received);
+            JSONObject answer;
+            try { answer = post("/sync", token, data); }
+            catch (ServerError refused) {
+                if (refused.status != 401) throw refused;
+                synchronized (LinkStore.class) {
+                    if (token.equals(store.token())) clearLocal(context);
+                }
+                return;
+            }
+            synchronized (LinkStore.class) {
+                if (!token.equals(store.token())) return;
+                JSONArray alarms = answer.getJSONArray("alarms");
+                boolean changed = !alarms.toString().equals(store.alarms().toString());
+                if (changed) AlarmReceiver.cancelRemoved(context, alarms);
+                store.saveSync(token, answer.getString("child"), alarms, sent);
+                if (changed || store.receipts().length() != alarms.length()) {
+                    AlarmReceiver.scheduleAll(context);
+                    changed = true;
+                }
+                JSONArray messages = answer.optJSONArray("messages");
+                if (messages != null) {
+                    String oldId = previous.length() == 0 ? "" : previous.getJSONObject(0).optString("id");
+                    store.saveMessages(token, answer.optString("pairing"), messages);
+                    JSONObject latest = store.latestMessage();
+                    if (latest == null) FamilyMessages.dismiss(context);
+                    else if (!oldId.equals(latest.optString("id")) && "parent".equals(latest.optString("sender"))) {
+                        FamilyMessages.notifyParentMessage(context, latest.optLong("expires"), false);
+                        changed = true;
+                    }
+                }
+                if (!changed) break;
+            }
         }
-        JSONArray alarms = answer.getJSONArray("alarms");
-        // Sem mudança não remarca: evita cancelar um alarme que está prestes a tocar.
-        boolean changed = !alarms.toString().equals(store.alarms().toString());
-        if (changed) AlarmReceiver.cancelAll(context);
-        store.saveSync(token, answer.getString("child"), alarms, sent);
-        if (changed) AlarmReceiver.scheduleAll(context);
     }
 
     static final class ServerError extends IOException {

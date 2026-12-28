@@ -83,7 +83,7 @@
   <string name="pet_mood_sleepy">Sleepy</string>
   <string name="pet_description">%1$s, %2$s</string>
   <string name="link_title">Connect to caregivers</string>
-  <string name="link_help">In Pet Hour Parents, tap Gerar código and enter the code here. The nickname, alarms and completed activities will be sent to caregivers over the internet.</string>
+  <string name="link_help">In Pet Hour Parents, tap Gerar código and enter the code here. The nickname, alarms and completed activities will be sent to caregivers over the internet. Caregivers also see alarm task starts, notification settings, time zone and preset messages for one hour.</string>
   <string name="link_code">8-character code</string>
   <string name="link_connect">Connect</string>
   <string name="link_on">Connected as %1$s. Alarms received: %2$d.</string>
@@ -95,4 +95,28 @@
   <string name="link_notice">Your pet is waiting. Shall we go together?</string>
   <string name="lullaby_playing">Lullaby playing</string>
   <string name="timer_end_channel">Timer finished</string>
+  <string name="family_talk">Talk to my family</string>
+  <string name="family_check">Are you OK?</string>
+  <string name="family_call">Can you call me?</string>
+  <string name="family_coming">I am almost there</string>
+  <string name="family_calling">I saw your message. I will call you</string>
+  <string name="family_love">I love you!</string>
+  <string name="family_ok">I am OK!</string>
+  <string name="family_callme">Call me</string>
+  <string name="family_help">I need help</string>
+  <string name="family_from">Family · %1$s · %2$s</string>
+  <string name="family_sent">You · %1$s · %2$s</string>
+  <string name="family_delay">Messages may be delayed. For urgent help, call or ask an adult.</string>
+  <string name="family_refresh">Refresh</string>
+  <string name="family_dial">Call</string>
+  <string name="family_no_dial">No dialer is available on this device.</string>
+  <string name="family_failed">Send not confirmed. Try again or call.</string>
+  <string name="family_saved">Message sent. Your family may see it later.</string>
+  <string name="family_notice">Family message</string>
+  <string name="family_number">Family phone number</string>
+  <string name="family_number_help">Optional. Saved on this device only. Call opens the dialer for confirmation. Clear the field to remove it.</string>
+  <string name="family_number_error">Enter 8 to 15 digits.</string>
+  <string name="family_disconnect">Disconnect and clear messages and reminders on this device? Your progress will stay.</string>
+  <string name="family_unlink">Disconnected here. Updating the family dashboard requires internet.</string>
+  <string name="parents_remote_code">In Pet Hour Parents, open Family and generate a code to open Parent settings. It lasts five minutes and only works on this phone.</string>
 </resources>

@@ -24,11 +24,12 @@ import java.util.Arrays;
 public class SmokeInstrumentation extends Instrumentation {
     private int checks;
 
-    private boolean parentsServer;
+    private boolean parentsServer, productionPush;
 
     @Override public void onCreate(Bundle args) {
         super.onCreate(args);
         parentsServer = args != null && "true".equals(args.getString("parents"));
+        productionPush = args != null && "true".equals(args.getString("productionPush"));
         start();
     }
 
@@ -128,6 +129,14 @@ public class SmokeInstrumentation extends Instrumentation {
         }
     }
 
+    /** Mostra o que cobria a tela quando o item esperado não apareceu. */
+    private String texts(AccessibilityNodeInfo node) {
+        if (node == null) return "";
+        StringBuilder all = new StringBuilder(node.getText() == null ? "" : "[" + node.getText() + "]");
+        for (int i = 0; i < node.getChildCount(); i++) all.append(texts(node.getChild(i)));
+        return all.toString();
+    }
+
     private void chooseDialogItem(Activity home, int button, String label) {
         getUiAutomation();
         runOnMainSync(() -> home.findViewById(button).performClick());
@@ -150,7 +159,8 @@ public class SmokeInstrumentation extends Instrumentation {
             SystemClock.sleep(100);
         }
         check(root != null, "Dialog accessibility root available");
-        check(!bounds.isEmpty(), "Dialog choice visible: " + label);
+        check(!bounds.isEmpty(), "Dialog choice visible: " + label
+                + (bounds.isEmpty() ? " / active window: " + root.getPackageName() + " " + texts(root) : ""));
         int dialogWindow = root.getWindowId();
         // List rows can handle touch even when their text node exposes no accessibility click action.
         long downTime = pressWhenReachable(bounds);
@@ -217,7 +227,8 @@ public class SmokeInstrumentation extends Instrumentation {
             server("/alarm", parent, "{\"task\":\"teeth\",\"time\":\"" + time + "\",\"days\":0,\"date\":\"" + date + "\"}");
             br.com.timerinfantil.link.SyncJob.now(context);
             await("New alarm reaches the child phone", 30, () -> link.alarms().length() == 1);
-            runOnMainSync(screen::recreate);
+            // O pareamento termina a configuração inicial. O acesso seguinte usa código.
+            if (!screen.isFinishing()) close(screen);
             waitForIdleSync();
             screenshot("parents-linked");
             shell("input keyevent KEYCODE_SLEEP");
@@ -239,12 +250,80 @@ public class SmokeInstrumentation extends Instrumentation {
                 org.json.JSONArray events = server("/state?day=" + date, parent, null).getJSONArray("events");
                 return events.length() == 2 && events.getJSONObject(1).getString("kind").equals("done");
             });
+            check(new ProgressStore(context).completedToday().contains("Escovar os dentes"),
+                    "Notification confirmation updates the local mission");
+            if (br.com.timerinfantil.BuildConfig.PARENTS_URL.startsWith("http://127.0.0.1")) {
+                checkLocalFamily(context, parent, link, notices);
+                return;
+            }
+            if (productionPush) {
+                String settingsCode = server("/settings/code", parent, "{}").getString("code");
+                check(server("/child/settings", link.token(), "{\"code\":\""+settingsCode+"\"}").getBoolean("ok"),
+                        "Linked Android accepts a code issued by the published dashboard");
+                await("Android registers for push", 40, () -> !context.getSharedPreferences("link", Context.MODE_PRIVATE)
+                        .getString("push_sent", "").isEmpty());
+                await("Device has a pairing ID", 20, () -> !link.pairing().isEmpty());
+                shell("input keyevent KEYCODE_SLEEP");
+                try {
+                    server("/message",parent,"{\"id\":\"" + java.util.UUID.randomUUID() + "\",\"phrase\":\"check\",\"pairing\":\"" + link.pairing() + "\"}");
+                    await("Push arrives with screen off",25,() -> Arrays.stream(notices.getActiveNotifications())
+                            .anyMatch(n -> n.getId() == 4));
+                } finally {
+                    shell("input keyevent KEYCODE_WAKEUP");
+                    shell("wm dismiss-keyguard");
+                }
+            }
         } finally {
             server("/family/delete", parent, "{}");
         }
         br.com.timerinfantil.link.SyncJob.now(context);
         br.com.timerinfantil.link.LinkStore link = new br.com.timerinfantil.link.LinkStore(context);
         await("Deleted family disconnects the child phone", 30, () -> !link.linked());
+    }
+
+    /** Usa apenas o Worker local para não enviar recados a famílias reais. */
+    private void checkLocalFamily(Context context, String parent, br.com.timerinfantil.link.LinkStore link,
+                                  android.app.NotificationManager notices) throws Exception {
+        java.lang.reflect.Method sync = br.com.timerinfantil.link.SyncJob.class.getDeclaredMethod("sync", Context.class);
+        sync.setAccessible(true);
+        String id = link.alarms().getJSONObject(0).getString("id");
+        String edit = "{\"id\":\"" + id + "\",\"days\":127,\"time\":\"21:00\",\"task\":\"";
+        server("/alarm",parent,edit + "reading\"}");
+        sync.invoke(null,context);
+        check(server("/state",parent,null).getJSONObject("device").getJSONArray("receipts")
+                .getJSONObject(0).getString("status").equals("scheduled"), "Phone acknowledges the scheduled revision");
+        Intent ring = new Intent("br.com.timerinfantil.RING").setData(android.net.Uri.fromParts("alarm",id,null));
+        br.com.timerinfantil.link.AlarmReceiver receiver = new br.com.timerinfantil.link.AlarmReceiver();
+        runOnMainSync(() -> receiver.onReceive(context,ring));
+        await("Reading notification posted",5,() -> notices.getActiveNotifications().length == 1);
+        android.app.Notification old = notices.getActiveNotifications()[0].getNotification();
+        server("/alarm",parent,edit + "sleep\"}");
+        sync.invoke(null,context);
+        await("Old notification removed after edit",5,() -> notices.getActiveNotifications().length == 0);
+        old.actions[1].actionIntent.send();
+        SystemClock.sleep(500);
+        sync.invoke(null,context);
+        org.json.JSONArray events = server("/state?day=" + br.com.timerinfantil.link.LinkStore.today(),parent,null).getJSONArray("events");
+        int done = 0;
+        for (int n = 0; n < events.length(); n++) if ("done".equals(events.getJSONObject(n).getString("kind"))) done++;
+        check(done == 1,"An old action cannot complete a new task");
+        server("/message",parent,"{\"id\":\"family-message-test\",\"phrase\":\"check\",\"pairing\":\"" + link.pairing() + "\"}");
+        sync.invoke(null,context);
+        await("Family message notification",5,() -> notices.getActiveNotifications().length == 1);
+        check(!server("/state",parent,null).getJSONArray("messages").getJSONObject(0).isNull("received"),"Device receipt recorded");
+        Activity home = launch(MainActivity.class,1,false);
+        TextView contact = home.findViewById(R.id.buttonFamily);
+        check(contact.isShown() && contact.getText().toString().contains("Tudo bem?"), "Message on the home screen");
+        screenshot("family-message");
+        chooseDialogItem(home,R.id.buttonFamily,"Preciso de ajuda");
+        await("Caregiver sees child request",15,() -> "help".equals(server("/state",parent,null).getJSONArray("messages")
+                .getJSONObject(0).getString("phrase")));
+        close(home);
+        runOnMainSync(() -> receiver.onReceive(context,ring));
+        await("Active notice before unlink",5,() -> notices.getActiveNotifications().length == 1);
+        br.com.timerinfantil.link.SyncJob.disconnect(context);
+        await("Disconnect removes old notices",5,() -> notices.getActiveNotifications().length == 0);
+        await("Local disconnect reaches parents",30,() -> server("/state",parent,null).isNull("device"));
     }
 
     private void screen(boolean on) throws Exception {
@@ -307,6 +386,8 @@ public class SmokeInstrumentation extends Instrumentation {
         Bundle result = new Bundle();
         try {
             Context context = getTargetContext();
+            // Um aviso do sistema ("não está respondendo") em emulador lento cobriria os diálogos do app.
+            shell("settings put global hide_error_dialogs 1");
             for (String name : new String[]{"settings", "routine", "rewards", "link"}) {
                 context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit();
             }

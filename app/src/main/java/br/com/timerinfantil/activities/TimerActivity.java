@@ -48,6 +48,16 @@ public class TimerActivity extends LocalizedActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_timer);
+        LinkStore link = new LinkStore(this);
+        String alarmId = getIntent().getStringExtra(AlarmReceiver.EXTRA_ALARM);
+        if (savedInstanceState == null && alarmId != null && !validAlarm(link, alarmId)) {
+            finish();
+            return;
+        }
+        if (alarmId == null) {
+            String owner = savedInstanceState == null ? link.generation() : savedInstanceState.getString(AlarmReceiver.LINK, "");
+            getIntent().putExtra(AlarmReceiver.LINK, owner);
+        }
 
         bindViews();
         readActivityData();
@@ -55,8 +65,6 @@ public class TimerActivity extends LocalizedActivity {
                 sleepActivity ? Pet.Mood.SLEEPY : Pet.Mood.READY);
         if (sleepActivity) applyBedtimePalette();
         setupButtons();
-        // Aberto pelo aviso dos pais: tira o aviso para a tarefa não ser confirmada duas vezes.
-        AlarmReceiver.dismiss(this, getIntent().getStringExtra(AlarmReceiver.EXTRA_ALARM));
         sessionId = savedInstanceState == null ? null : savedInstanceState.getString("session");
         if (sessionId == null) {
             sessionId = new ProgressStore(this).beginSession();
@@ -64,6 +72,14 @@ public class TimerActivity extends LocalizedActivity {
                 android.widget.Toast.makeText(this, R.string.session_error, android.widget.Toast.LENGTH_LONG).show();
                 finish();
                 return;
+            }
+        }
+        if (savedInstanceState == null && alarmId != null) {
+            synchronized (LinkStore.class) {
+                if (validAlarm(link, alarmId)) {
+                    AlarmReceiver.dismiss(this, alarmId);
+                    LinkStore.taskStarted(this, getIntent().getStringExtra(MainActivity.EXTRA_ACTIVITY_NAME), alarmId);
+                }
             }
         }
         if (savedInstanceState != null) {
@@ -93,6 +109,7 @@ public class TimerActivity extends LocalizedActivity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        out.putString(AlarmReceiver.LINK, getIntent().getStringExtra(AlarmReceiver.LINK));
         out.putString("session", sessionId);
         out.putBoolean("paused", isPaused);
         out.putBoolean("completed", completed);
@@ -106,6 +123,7 @@ public class TimerActivity extends LocalizedActivity {
 
     @Override protected void onStart() {
         super.onStart();
+        if (isFinishing()) return;
         away = false;
         TimerEndReceiver.cancel(this, sessionId);
         if (sleepActivity && awaitingConfirmation) scheduleSleepTimeout();
@@ -118,7 +136,7 @@ public class TimerActivity extends LocalizedActivity {
         // Tela apagada: a música continua. Saiu do timer: a música para.
         if (isFinishing() || getSystemService(PowerManager.class).isInteractive()) stopLullaby();
         boolean running = !isPaused && !completed && !awaitingConfirmation;
-        if (running && !sleepActivity && !isFinishing()) {
+        if (running && !sleepActivity && !isFinishing() && sessionId != null) {
             TimerEndReceiver.schedule(this, sessionId, deadline, activityNameText.getText().toString(), isFreePlay);
         }
         super.onStop();
@@ -342,13 +360,26 @@ public class TimerActivity extends LocalizedActivity {
     }
 
     // Uma estrela por conclusao e suficiente para reforco positivo no MVP.
+    private boolean validAlarm(LinkStore store, String alarmId) {
+        return store.generation().equals(getIntent().getStringExtra(AlarmReceiver.LINK))
+                && store.current(alarmId, getIntent().getLongExtra(AlarmReceiver.VERSION,-1),
+                        getIntent().getStringExtra(AlarmReceiver.DAY));
+    }
+
     private void saveRewardStar() {
         if (rewardSaved) {
             return;
         }
 
         rewardSaved = new ProgressStore(this).complete(sessionId, getIntent().getStringExtra(MainActivity.EXTRA_ACTIVITY_NAME));
-        if (rewardSaved) LinkStore.taskDone(this, getIntent().getStringExtra(MainActivity.EXTRA_ACTIVITY_NAME),
-                getIntent().getStringExtra(AlarmReceiver.EXTRA_ALARM));
+        synchronized (LinkStore.class) {
+            LinkStore store = new LinkStore(this);
+            String id = getIntent().getStringExtra(AlarmReceiver.EXTRA_ALARM);
+            if (rewardSaved && store.generation().equals(getIntent().getStringExtra(AlarmReceiver.LINK))) {
+                // Uma tarefa alterada ou da noite anterior continua como atividade avulsa.
+                LinkStore.taskDone(this, getIntent().getStringExtra(MainActivity.EXTRA_ACTIVITY_NAME),
+                        id != null && validAlarm(store, id) ? id : null);
+            }
+        }
     }
 }

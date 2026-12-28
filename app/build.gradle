@@ -10,8 +10,8 @@ android {
         applicationId "br.com.timerinfantil"
         minSdk 23
         targetSdk 35
-        versionCode 7
-        versionName "2.3-preview"
+        versionCode 8
+        versionName "2.4-preview"
         testInstrumentationRunner "br.com.timerinfantil.tests.SmokeInstrumentation"
     }
     // Servidor que recebe os alarmes criados no Pet Hour Parents (pasta parents/).
@@ -31,4 +31,8 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation "com.google.firebase:firebase-messaging:25.0.1"
 }

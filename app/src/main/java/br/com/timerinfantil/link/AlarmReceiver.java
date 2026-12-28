@@ -26,23 +26,29 @@ import org.json.JSONObject;
 public final class AlarmReceiver extends BroadcastReceiver {
     static final String RING = "br.com.timerinfantil.RING", DONE = "br.com.timerinfantil.DONE";
     private static final String CHANNEL = "parents_alarm";
-    public static final String EXTRA_ALARM = "alarm_id";
+    public static final String EXTRA_ALARM = "alarm_id", VERSION = "alarm_version", DAY = "alarm_day", LINK = "link_generation";
 
     @Override public void onReceive(Context context, Intent intent) {
         String action = intent.getAction(), id = intent.getData() == null ? null : intent.getData().getSchemeSpecificPart();
         LinkStore store = new LinkStore(context);
         if (RING.equals(action)) {
-            JSONObject alarm = store.alarm(id);
-            if (alarm != null) {
-                // Só conta como avisado quando a notificação pode mesmo aparecer.
+            synchronized (LinkStore.class) {
+                JSONObject alarm = store.alarm(id);
+                if (alarm == null || intent.getLongExtra(VERSION, alarm.optLong("updated")) != alarm.optLong("updated")) return;
                 if (show(context, alarm)) store.addEvent("shown", alarm.optString("task"), alarm.optString("label"), id);
-                schedule(context, alarm);
+                // Reagendar só este lembrete preserva outros toques no mesmo minuto.
+                try { schedule(context, alarm); }
+                catch (SecurityException | IllegalStateException error) { store.saveReceipts(new JSONArray()); }
                 SyncJob.now(context);
             }
         } else if (DONE.equals(action)) {
-            dismiss(context, id);
-            JSONObject alarm = store.alarm(id);
-            if (alarm != null) {
+            synchronized (LinkStore.class) {
+                JSONObject alarm = store.alarm(id);
+                if (alarm == null || !store.current(id, intent.getLongExtra(VERSION, -1), intent.getStringExtra(DAY))
+                        || !store.generation().equals(intent.getStringExtra(LINK))) return;
+                int index = LinkStore.index(alarm.optString("task"));
+                if (index >= 0 && !new br.com.timerinfantil.rewards.ProgressStore(context).markDone(LinkStore.name(index))) return;
+                dismiss(context, id);
                 store.addEvent("done", alarm.optString("task"), alarm.optString("label"), id);
                 SyncJob.now(context);
             }
@@ -59,30 +65,61 @@ public final class AlarmReceiver extends BroadcastReceiver {
     }
 
     public static void scheduleAll(Context context) {
-        JSONArray alarms = new LinkStore(context).alarms();
-        for (int i = 0; i < alarms.length(); i++) schedule(context, alarms.optJSONObject(i));
-    }
-    static void cancelAll(Context context) {
-        JSONArray alarms = new LinkStore(context).alarms();
-        AlarmManager manager = context.getSystemService(AlarmManager.class);
-        for (int i = 0; i < alarms.length(); i++) {
-            manager.cancel(broadcast(context, RING, alarms.optJSONObject(i).optString("id")));
+        synchronized (LinkStore.class) {
+            LinkStore store = new LinkStore(context);
+            JSONArray alarms = store.alarms(), receipts = new JSONArray();
+            for (int i = 0; i < alarms.length(); i++) {
+                JSONObject alarm = alarms.optJSONObject(i);
+                if (alarm == null) continue;
+                String status;
+                try { status = schedule(context, alarm); }
+                catch (SecurityException | IllegalStateException error) { status = "error"; }
+                try {
+                    receipts.put(new JSONObject().put("id", alarm.optString("id"))
+                            .put("revision", alarm.optLong("updated")).put("status", status));
+                } catch (org.json.JSONException impossible) { throw new IllegalStateException(impossible); }
+            }
+            if (store.linked()) store.saveReceipts(receipts);
         }
     }
 
-    private static void schedule(Context context, JSONObject alarm) {
+    /** Retira só os avisos e agendamentos que mudaram ou deixaram de existir. */
+    static void cancelRemoved(Context context, JSONArray incoming) {
+        JSONArray alarms = new LinkStore(context).alarms();
+        AlarmManager manager = context.getSystemService(AlarmManager.class);
+        for (int i = 0; i < alarms.length(); i++) {
+            JSONObject old = alarms.optJSONObject(i);
+            String id = old.optString("id");
+            boolean keep = false;
+            for (int j = 0; j < incoming.length(); j++) {
+                JSONObject item = incoming.optJSONObject(j);
+                if (id.equals(item.optString("id")) && old.optLong("updated") == item.optLong("updated")) keep = true;
+            }
+            if (!keep) {
+                manager.cancel(broadcast(context, RING, id));
+                dismiss(context, id);
+            }
+        }
+    }
+    static void cancelAll(Context context) { cancelRemoved(context, new JSONArray()); }
+
+    private static String schedule(Context context, JSONObject alarm) {
         String date = alarm.isNull("date") ? null : alarm.optString("date");
         long next = AlarmRules.next(alarm.optString("time"), alarm.optInt("days"), date, Calendar.getInstance());
-        if (next < 0) return;
-        PendingIntent ring = broadcast(context, RING, alarm.optString("id"));
+        if (next < 0) return "expired";
+        Intent intent = new Intent(context, AlarmReceiver.class).setAction(RING)
+                .setData(Uri.fromParts("alarm", alarm.optString("id"), null)).putExtra(VERSION, alarm.optLong("updated"));
+        PendingIntent ring = PendingIntent.getBroadcast(context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         AlarmManager manager = context.getSystemService(AlarmManager.class);
         if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) {
             manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, ring); // pode atrasar alguns minutos
-            return;
+            return "approximate";
         }
         // setAlarmClock toca na hora mesmo com o aparelho em repouso.
         PendingIntent home = PendingIntent.getActivity(context, 0, new Intent(context, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         manager.setAlarmClock(new AlarmManager.AlarmClockInfo(next, home), ring);
+        return "scheduled";
     }
 
     public static Context localized(Context context) {
@@ -116,6 +153,14 @@ public final class AlarmReceiver extends BroadcastReceiver {
         notice.setSmallIcon(R.drawable.ic_notification).setColor(context.getColor(R.color.royal))
                 .setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true)
                 .setContentTitle(title).setContentText(words.getString(R.string.link_notice));
+        if (Build.VERSION.SDK_INT >= 26) {
+            Calendar midnight = Calendar.getInstance();
+            midnight.add(Calendar.DAY_OF_MONTH, 1);
+            midnight.set(Calendar.HOUR_OF_DAY, 0);
+            midnight.set(Calendar.MINUTE, 0);
+            midnight.set(Calendar.SECOND, 0);
+            notice.setTimeoutAfter(Math.max(1L, midnight.getTimeInMillis() - System.currentTimeMillis()));
+        }
         if (index >= 0) {
             PendingIntent start = PendingIntent.getActivity(context, 0, timer(context, alarm, index),
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -125,7 +170,14 @@ public final class AlarmReceiver extends BroadcastReceiver {
             notice.setAutoCancel(false).setContentIntent(PendingIntent.getActivity(context, 0,
                     new Intent(context, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
         }
-        notice.addAction(new Notification.Action.Builder(null, words.getString(R.string.confirm_done), broadcast(context, DONE, id)).build());
+        // A identidade inclui data e revisão. Uma ação antiga não pode confirmar a tarefa nova.
+        Intent done = new Intent(context, AlarmReceiver.class).setAction(DONE)
+                .setData(Uri.fromParts("alarm", id, alarm.optLong("updated") + "-" + LinkStore.today()))
+                .putExtra(VERSION, alarm.optLong("updated")).putExtra(DAY, LinkStore.today())
+                .putExtra(LINK, new LinkStore(context).generation());
+        PendingIntent confirm = PendingIntent.getBroadcast(context, 0, done,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        notice.addAction(new Notification.Action.Builder(null, words.getString(R.string.confirm_done), confirm).build());
         manager.notify(id, 1, notice.build());
         return canNotify(context);
     }
@@ -151,6 +203,8 @@ public final class AlarmReceiver extends BroadcastReceiver {
                 .putExtra("activity_label", LinkStore.labelResource(index))
                 .putExtra(MainActivity.EXTRA_DURATION_SECONDS, new RoutineStore(context).minutes(index) * 60)
                 .putExtra(MainActivity.EXTRA_IS_FREE_PLAY, false)
+                .putExtra(VERSION, alarm.optLong("updated")).putExtra(DAY, LinkStore.today())
+                .putExtra(LINK, new LinkStore(context).generation())
                 .putExtra(EXTRA_ALARM, alarm.optString("id"));
     }
 }

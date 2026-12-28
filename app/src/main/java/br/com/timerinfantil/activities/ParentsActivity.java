@@ -24,6 +24,11 @@ public class ParentsActivity extends LocalizedActivity {
         R.string.activity_clean_room, R.string.activity_homework, R.string.activity_reading, R.string.activity_sleep};
     private LinearLayout rows;
     private LinearLayout linkBox;
+    private boolean showingLink;
+    private TextView unlinkNotice;
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener linkChanges = (prefs, key) -> {
+        if (key == null || "token".equals(key) || "child".equals(key) || "alarms".equals(key)) renderLink();
+    };
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -80,8 +85,27 @@ public class ParentsActivity extends LocalizedActivity {
 
     @Override protected void onResume() {
         super.onResume();
+        LinkStore activeLink = new LinkStore(this);
+        if (activeLink.linked() && !isAllowed(activeLink)) {
+            finish();
+            return;
+        }
         // Volta das configurações com a permissão de avisos possivelmente alterada.
-        if (linkBox.getChildCount() == 0 || new LinkStore(this).linked()) renderLink();
+        LinkStore link = new LinkStore(this);
+        link.listen(linkChanges, true);
+        getSharedPreferences("unlink", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(unlinkChanges);
+        if (linkBox.getChildCount() == 0 || link.linked() || showingLink) renderLink();
+        if (link.linked()) SyncJob.now(this);
+        else if (!getSharedPreferences("unlink", MODE_PRIVATE).getAll().isEmpty()) renderLink();
+    }
+
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener unlinkChanges = (prefs, key) -> {
+        if (prefs.getAll().isEmpty() && unlinkNotice != null) unlinkNotice.setVisibility(android.view.View.GONE);
+    };
+    @Override protected void onPause() {
+        getSharedPreferences("unlink", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(unlinkChanges);
+        new LinkStore(this).listen(linkChanges, false);
+        super.onPause();
     }
 
     private TextView linkText(int size, String text) {
@@ -102,11 +126,18 @@ public class ParentsActivity extends LocalizedActivity {
     }
 
     /** Conexão com o Pet Hour Parents: código de uso único, sem conta nem e-mail. */
+    private boolean isAllowed(LinkStore link) {
+        return link.generation().equals(getIntent().getStringExtra(br.com.timerinfantil.link.AlarmReceiver.LINK))
+                && android.os.SystemClock.elapsedRealtime() < getIntent().getLongExtra("settings_until", 0L);
+    }
+
     private void renderLink() {
         LinkStore link = new LinkStore(this);
+        showingLink = link.linked();
         linkBox.removeAllViews();
         linkText(22, getString(R.string.link_title));
         if (link.linked()) {
+            if (!isAllowed(link)) return;
             linkText(17, getString(R.string.link_on, link.child(), link.alarms().length()));
             if (!AlarmReceiver.canNotify(this)) {
                 linkText(17, getString(R.string.link_muted));
@@ -114,10 +145,19 @@ public class ParentsActivity extends LocalizedActivity {
                         new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                 android.net.Uri.fromParts("package", getPackageName(), null))));
             }
-            linkButton(R.string.link_disconnect, v -> { SyncJob.disconnect(this); renderLink(); });
+            linkButton(R.string.family_number, v -> { if (isAllowed(link)) editPhone(); else finish(); });
+            linkButton(R.string.link_disconnect, v -> new android.app.AlertDialog.Builder(this)
+                    .setMessage(R.string.family_disconnect)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.link_disconnect, (d, which) -> {
+                        if (!isAllowed(link)) { finish(); return; }
+                        SyncJob.disconnect(this);
+                        renderLink();
+                    }).show());
             return;
         }
         linkText(17, getString(R.string.link_help));
+        if (!getSharedPreferences("unlink", MODE_PRIVATE).getAll().isEmpty()) unlinkNotice = linkText(16, getString(R.string.family_unlink));
         EditText code = new EditText(this);
         code.setId(R.id.linkCode);
         code.setHint(R.string.link_code);
@@ -138,10 +178,35 @@ public class ParentsActivity extends LocalizedActivity {
                     renderLink();
                     if (android.os.Build.VERSION.SDK_INT >= 33) {
                         requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1);
+                    } else {
+                        finish();
                     }
                 } else code.setError(error == null || error.isEmpty() ? getString(R.string.link_offline) : error);
             });
         });
+    }
+
+    /** O número fica apenas neste aparelho e é apagado ao desligar o vínculo. */
+    private void editPhone() {
+        android.content.SharedPreferences prefs = getSharedPreferences("link", MODE_PRIVATE);
+        String owner = new LinkStore(this).generation();
+        EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_PHONE);
+        input.setText(prefs.getString("phone", ""));
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.family_number).setMessage(R.string.family_number_help).setView(input)
+                .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.save, null).show();
+        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String phone = input.getText().toString().replaceAll("[ ()-]", "");
+            if (!phone.isEmpty() && !phone.matches("[+]?[0-9]{8,15}")) { input.setError(getString(R.string.family_number_error)); return; }
+            if (isAllowed(new LinkStore(this)) && owner.equals(new LinkStore(this).generation())) prefs.edit().putString("phone", phone).apply();
+            dialog.dismiss();
+        });
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == 1) finish();
     }
 
     private void renderRows() {
@@ -180,6 +245,8 @@ public class ParentsActivity extends LocalizedActivity {
     }
 
     private void save() {
+        LinkStore link = new LinkStore(this);
+        if (link.linked() && !isAllowed(link)) { finish(); return; }
         int[] minutes = new int[durations.length];
         for (int i = 0; i < durations.length; i++) {
             try { minutes[i] = Integer.parseInt(durations[i].getText().toString()); }

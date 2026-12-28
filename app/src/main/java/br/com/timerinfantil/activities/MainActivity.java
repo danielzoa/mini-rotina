@@ -63,14 +63,24 @@ public class MainActivity extends LocalizedActivity {
         out.putString("petMood", petMood.name());
     }
 
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener progressChanged =
+            (prefs, key) -> { if ("mission_tasks".equals(key)) refreshAdventure(); };
+
     @Override protected void onResume() {
         super.onResume();
+        getSharedPreferences("rewards", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(progressChanged);
         refreshAdventure();
         // "Forçar parada" apaga os alarmes do sistema sem avisar; abrir o app os recria.
         AlarmReceiver.scheduleAll(this);
         // Busca alarmes novos dos pais; não faz nada quando o aparelho não está conectado.
         SyncJob.now(this);
         SyncJob.periodic(this);
+        SyncJob.enablePush(this);
+    }
+
+    @Override protected void onPause() {
+        getSharedPreferences("rewards", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(progressChanged);
+        super.onPause();
     }
 
     @Override protected void onStop() {
@@ -91,6 +101,30 @@ public class MainActivity extends LocalizedActivity {
         affectionHandler.postDelayed(endAffection, 2000);
     }
     private void openParents() {
+        br.com.timerinfantil.link.LinkStore link = new br.com.timerinfantil.link.LinkStore(this);
+        if (link.linked()) {
+            android.widget.EditText code = new android.widget.EditText(this);
+            code.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+            code.setHint(R.string.link_code);
+            String generation = link.generation();
+            AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.parents_gate)
+                    .setMessage(R.string.parents_remote_code).setView(code)
+                    .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.continue_action, null).show();
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+                view.setEnabled(false);
+                SyncJob.unlockSettings(this, code.getText().toString(), generation, error -> {
+                    if (!dialog.isShowing() || isDestroyed() || isFinishing()) return;
+                    view.setEnabled(true);
+                    if (error == null) {
+                        dialog.dismiss();
+                        startActivity(new Intent(this, ParentsActivity.class)
+                                .putExtra(AlarmReceiver.LINK, generation)
+                                .putExtra("settings_until", android.os.SystemClock.elapsedRealtime() + 300000L));
+                    } else code.setError(error.isEmpty() ? getString(R.string.link_offline) : error);
+                });
+            });
+            return;
+        }
         android.widget.EditText answer = new android.widget.EditText(this);
         answer.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         answer.setHint(R.string.parents_question);
