@@ -236,6 +236,7 @@ public class TimerActivity extends LocalizedActivity {
         feedbackText.setText(R.string.timer_feedback_start);
 
         deadline = SystemClock.elapsedRealtime() + remainingMillis;
+        askToNotify();
         countDownTimer = new CountDownTimer(remainingMillis, 1000) {
             @Override
             public void onTick(long millisUntilFinished) {
@@ -250,6 +251,17 @@ public class TimerActivity extends LocalizedActivity {
                 finishActivityTimer();
             }
         }.start();
+    }
+
+    // Sem a permissão, o fim do timer com a tela apagada vira só um bipe. Pede uma vez.
+    private void askToNotify() {
+        if (sleepActivity || android.os.Build.VERSION.SDK_INT < 33
+                || checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences prefs = getSharedPreferences("settings", MODE_PRIVATE);
+        if (prefs.getBoolean("asked_notifications", false)) return;
+        prefs.edit().putBoolean("asked_notifications", true).apply();
+        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 2);
     }
 
     private void toggleTimer() {
@@ -355,6 +367,7 @@ public class TimerActivity extends LocalizedActivity {
 
     private void showCompletion() {
         pauseButton.setEnabled(false);
+        pauseButton.setVisibility(View.GONE); // o fundo branco não mostra o estado desativado
         feedbackText.setText(isFreePlay ? getString(R.string.feedback_free_play) :
                 getString(R.string.feedback_done) + "\n+1 ⭐  +10 XP");
     }
