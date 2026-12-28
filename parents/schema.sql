@@ -19,3 +19,7 @@ CREATE INDEX IF NOT EXISTS messages_expiry ON messages (expires);
 CREATE TABLE IF NOT EXISTS settings_codes (code TEXT PRIMARY KEY, family TEXT NOT NULL, device TEXT NOT NULL, expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS push_devices (device TEXT PRIMARY KEY, family TEXT NOT NULL, registration TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS push_family ON push_devices (family);
+CREATE TABLE IF NOT EXISTS parent_devices (device TEXT PRIMARY KEY, family TEXT NOT NULL, email TEXT);
+CREATE INDEX IF NOT EXISTS parent_devices_family ON parent_devices (family);
+CREATE TABLE IF NOT EXISTS owners (family TEXT PRIMARY KEY, device TEXT, email TEXT);
+INSERT OR IGNORE INTO owners SELECT f.id, (SELECT t.hash FROM tokens t WHERE t.family=f.id AND t.role='parent' ORDER BY t.rowid LIMIT 1), (SELECT a.email FROM accounts a WHERE a.family=f.id ORDER BY a.rowid LIMIT 1) FROM families f;
