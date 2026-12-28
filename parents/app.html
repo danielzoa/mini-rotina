@@ -30,6 +30,22 @@ label{display:block;font-weight:700;margin:18px 0 6px}
 .top .logo{font-size:21px;white-space:nowrap}.top{gap:8px;display:flex;justify-content:space-between;align-items:center}
 .hero{display:flex;align-items:center;gap:6px;margin:16px 0 22px}.hero img{width:112px;height:112px;object-fit:contain;margin-left:-8px}
 .hero p{margin:7px 0 0}
+.hero>div{min-width:0;overflow-wrap:anywhere}
+#updated,#chatInfo{font-size:15px;color:#48606f}
+#updates{margin:-10px 0 18px}
+#chat{padding:20px;border-radius:24px;background:var(--mint);margin-bottom:26px}
+#chat ul{margin:6px 0}
+#chat li{display:block;padding:8px 0}
+#chat li:first-child{border:0}
+#chat li small{font-size:14px}
+#chat strong{color:#86361a}
+#historyBox{margin:-16px 0 28px}#historyBox summary{cursor:pointer;font-weight:700;color:var(--green);padding:12px 0}#historyBox input{width:auto;max-width:100%}#historyBox li{display:block}
+#chat summary{cursor:pointer;padding:12px 0;font-weight:bold}
+#chat button{padding:10px 14px}
+#chat #chatError{color:#a5311c}
+#today li{flex-wrap:wrap}
+#today li .open{min-width:180px}
+@media(max-width:380px){.top .logo{font-size:17px}.top button{padding:8px 12px}.hero img{width:82px;height:82px}}
 .pair{background:var(--mint);border-radius:32px;padding:26px 24px;margin-bottom:30px}
 .code{font:700 38px/1.2 DM,monospace;letter-spacing:4px;margin:14px 0;user-select:all}
 ul{list-style:none;padding:0;margin:14px 0 34px}
@@ -76,11 +92,27 @@ dialog::backdrop{background:#122c45aa}
 <main id="home" hidden>
 <div class="top"><div class="logo"><img src="https://pet-hour-studio.pages.dev/pingo.webp" alt="">Pet Hour Parents</div><button class="line" id="family">Família</button></div>
 <div class="hero"><img id="mood" alt=""><div><h1 id="name"></h1><p id="seen" role="status"></p></div></div>
+<div id="updates"><div id="updated" role="status"></div><div id="warning" role="alert"></div><button type="button" class="text" id="refresh">Atualizar agora</button></div>
+<section id="chat" hidden aria-labelledby="chatTitle">
+<h2 id="chatTitle">Recados da família</h2>
+<p id="chatInfo">Ative os avisos neste navegador ou mantenha o painel aberto para ver as respostas. Se for urgente, ligue.</p>
+<button type="button" class="line" id="activatePush" hidden>Receber avisos neste navegador</button>
+<p id="pushStatus" role="status"></p>
+<div id="callRequest" hidden><strong id="requestText" role="alert"></strong><button type="button" class="dark wide" id="respond">Já vi, vou te ligar</button></div>
+<ul id="messages" aria-live="polite"></ul>
+<details id="compose"><summary>Falar com a criança</summary><div id="phrases" class="chips"></div></details>
+<p id="chatError" role="status"></p>
+</section>
 <section class="pair" id="protect" hidden><h2>Guarde sua família</h2><p>Sem login, trocar ou perder este celular apaga seu acesso aos alarmes.</p><button class="dark" id="protectGo">Entrar com Google ou email</button></section>
 <section class="pair" id="pair" hidden><h2>Conecte o celular da criança</h2>
 <p>No Pet Hour dela, abra <b>Área dos pais</b> e digite este código em <b>Conectar aos pais</b>.</p>
 <div class="code" id="childCode" hidden></div><p id="codeInfo"></p><button class="dark" id="getCode">Gerar código</button></section>
 <h2>Hoje</h2><ul id="today"></ul>
+<details id="historyBox"><summary>Histórico das atividades</summary>
+<p>Consulte os registros dos últimos 30 dias. Horários conforme o celular da criança.</p>
+<button type="button" class="line" id="yesterday">Ontem</button>
+<label for="historyDay">Escolher dia</label><input type="date" id="historyDay">
+<p id="historyStatus" role="status"></p><ul id="historyList"></ul></details>
 <section id="allBox"><h2>Todos os alarmes</h2><ul id="all"></ul></section>
 <button id="add">Novo alarme</button>
 </main>
@@ -88,18 +120,21 @@ dialog::backdrop{background:#122c45aa}
 <h2 id="editorTitle"></h2>
 <label id="taskLabel">O que a criança vai fazer?</label><div class="chips" id="tasks" role="group" aria-labelledby="taskLabel"></div>
 <div id="customBox"><label for="label">Nome da tarefa</label><input id="label" maxlength="40" autocomplete="off" placeholder="Dar comida para o cachorro"></div>
-<label for="time">Horário</label><input id="time" type="time" required>
+<label for="time">Horário no celular da criança</label><input id="time" type="time" required>
 <label id="daysLabel">Repetir</label><div class="chips" id="days" role="group" aria-labelledby="daysLabel"></div><p id="once"></p>
 <p class="err" role="alert" id="editorError"></p>
+<button type="button" class="line" id="reloadAlarm" hidden>Reabrir a versão atual</button>
 <div class="row"><button type="button" class="line" id="closeEditor">Cancelar</button><button class="dark" id="save">Salvar</button></div>
 <button type="button" class="text wide" id="remove">Apagar alarme</button></form></dialog>
 <dialog id="familyBox" aria-labelledby="familyTitle"><h2 id="familyTitle">Família</h2>
 <p id="emails"></p><p>Pai e mãe veem e mudam os mesmos alarmes. Gere um código: a outra pessoa entra com o email dela e digita o código.</p>
 <div class="code" id="parentCode" hidden></div><p id="parentInfo"></p><button class="dark" id="invite">Convidar outro responsável</button>
+<p><button class="line" id="settingsCode">Abrir a Área dos pais no Android</button></p>
+<div class="code" id="settingsValue" hidden></div><p id="settingsInfo" role="status"></p>
 <p><button class="text" id="unpair">Trocar o celular da criança</button></p>
 <p><button class="text" id="logout">Sair deste celular</button></p>
 <p><button class="text" id="wipe">Apagar a família e todos os dados</button></p>
-<p>Guardamos o email dos responsáveis, o apelido, os alarmes e as tarefas dos últimos 30 dias. Sem localização, fotos ou mensagens.</p>
+<p>Guardamos o email dos responsáveis, o apelido, os alarmes e as tarefas dos últimos 30 dias. Os recados prontos ficam disponíveis por uma hora e são apagados na limpeza seguinte. Sem localização ou fotos.</p>
 <div class="row"><button class="line" id="closeFamily">Fechar</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script nonce="%NONCE%">
@@ -109,53 +144,222 @@ const DAYS=['D','S','T','Q','Q','S','S'],DAYNAMES=['domingo','segunda','terça',
 let token=localStorage.getItem('token'),state=null,draft=null,timer,ticket=null,protecting=false;
 const GOOGLE='%GOOGLE%',FIREBASE='%FIREBASE%',LOGIN=!!(GOOGLE||FIREBASE);
 const pad=n=>String(n).padStart(2,'0'),dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,clock=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+// A agenda pertence ao fuso do aparelho, mesmo se o responsável estiver viajando.
+function childClock(instant,zone=state?.device?.zone){
+ const date=new Date(instant);
+ if(!zone||zone===Intl.DateTimeFormat().resolvedOptions().timeZone)return date;
+ try{
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(date).map(p=>[p.type,p.value]));
+  return new Date(+parts.year,+parts.month-1,+parts.day,+parts.hour,+parts.minute)
+ }catch{return date}
+}
+const eventTime=at=>clock(childClock(at));
 const title=a=>a.task==='custom'?a.label:TASKS[a.task];
 function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3500)}
 async function call(path,data){
  let r;try{r=await fetch('/api'+path,{method:data?'POST':'GET',headers:{authorization:'Bearer '+(token||'')},body:data?JSON.stringify(data):undefined})}catch{throw Error('Sem conexão. Confira a internet.')}
  const out=await r.json().catch(()=>({}));
- if(r.status===401&&token&&path.startsWith('/state')){token=null;localStorage.removeItem('token');show()}
+ if(r.status===401&&token&&path.startsWith('/state')){
+  token=null;state=null;localStorage.removeItem('token');
+  $('editor').close();$('familyBox').close();$('historyBox').open=false;
+  $('historyList').replaceChildren();$('messages').replaceChildren();show()
+ }
  if(!r.ok)throw Error(out.error||'O servidor falhou. Tente de novo.');return out}
 function show(){const home=token&&!protecting;$('welcome').hidden=!!home;$('home').hidden=!home||!state;
  $('signin').hidden=!LOGIN||!!ticket||!$('emailForm').hidden;$('google').hidden=!GOOGLE;$('useEmail').hidden=!FIREBASE;$('linkBox').hidden=!ticket||!token;$('setup').hidden=LOGIN&&!ticket||!!token}
-async function load(quiet){if(!token)return show();try{state=await call('/state?day='+dayKey(new Date()));render();show()}catch(e){if(!quiet||!state)toast(e.message);if(!state&&token)setTimeout(load,5000)}}
-function when(a){if(!a.days)return a.date===dayKey(new Date())?'só hoje':'só em '+a.date.slice(8)+'/'+a.date.slice(5,7);if(a.days===127)return'todo dia';if(a.days===62)return'segunda a sexta';return SHORT.filter((_,i)=>a.days>>i&1).join(', ')}
+// A data do painel e o contato do celular são informações diferentes.
+let sequence=0,lastUpdate=null;
+function stale(){
+ if(!state)return;
+ $('warning').textContent='Sem conexão ou falha ao atualizar. Os dados podem estar desatualizados.';
+ $('updated').textContent='Última atualização do painel em '+lastUpdate.toLocaleString('pt-BR');
+}
+async function load(quiet){
+ if(!token)return show();
+ const request=++sequence,day=dayKey(childClock(Date.now())),owner=token;
+ try{
+  const next=await call('/state?day='+day);
+  if(request!==sequence||owner!==token)return;
+  if(day!==dayKey(childClock(Date.now(),next.device?.zone||''))){
+   state=next;
+   return load(quiet)
+  }
+  state=next;lastUpdate=new Date();$('warning').textContent='';
+  $('updated').textContent='Painel atualizado às '+clock(lastUpdate);
+  render();show();if(!checkedPush){checkedPush=true;checkPush()}if($('historyBox').open)loadHistory()
+ }catch(e){if(request!==sequence)return;if(state)stale();if(!quiet||!state)toast(e.message);if(!state&&token)setTimeout(load,5000)}
+}
+let historyRequest=0;
+async function loadHistory(){
+ const request=++historyRequest,day=$('historyDay').value;
+ $('historyList').replaceChildren();
+ if(!day||!$('historyDay').checkValidity()){$('historyStatus').textContent='Escolha um dia dos últimos 30 dias.';return}
+ $('historyStatus').textContent='Buscando atividades…';
+ try{
+  const result=await call('/state?day='+day);
+  if(request!==historyRequest||!token)return;
+  const labels={shown:'Aviso enviado ao sistema',started:'Iniciou',done:'Confirmou'};
+  $('historyStatus').textContent=result.events.length?'Registros de '+day.split('-').reverse().join('/'):'Sem registros neste dia.';
+  $('historyList').replaceChildren(...result.events.map(e=>el('li',{},el('b',{textContent:eventTime(e.at)+' · '+title(e)}),el('small',{textContent:labels[e.kind]+(e.alarm?'':' por conta própria')}))))
+ }catch(error){if(request===historyRequest)$('historyStatus').textContent=error.message}
+}
+function yesterday(){
+ const d=childClock(Date.now());d.setDate(d.getDate()-1);$('historyDay').value=dayKey(d);loadHistory()
+}
+$('historyBox').ontoggle=()=>{if($('historyBox').open){if($('historyDay').value)loadHistory();else yesterday()}};
+$('yesterday').onclick=yesterday;$('historyDay').onchange=loadHistory;
+$('refresh').onclick=()=>load();
+window.addEventListener('offline',stale);
+window.addEventListener('online',()=>load(true));
+let pushConfig, webMessaging, webSDK, subscribed=false, checkedPush=false;
+async function checkPush(){
+ if(!('serviceWorker' in navigator)||!('Notification' in window)||!('PushManager' in window))return;
+ try{const answer=await fetch('/push-config');pushConfig=answer.ok?await answer.json():null}catch{return}
+ if(!pushConfig)return;
+ $('activatePush').hidden=false;
+ if(Notification.permission==='granted'&&localStorage.getItem('familyPush')==='on') await enablePush(false);
+}
+async function enablePush(manual){
+ const owner=token;
+ if(!owner||!pushConfig)return;
+ try{
+  const permission=manual?await Notification.requestPermission():Notification.permission;
+  if(permission!=='granted'){
+   if(manual)$('pushStatus').textContent='Permita notificações nas configurações deste navegador.';
+   return
+  }
+  if(!webMessaging){
+   const root='https://www.gstatic.com/firebasejs/12.7.0/';
+   const [sdk,messaging]=await Promise.all([import(root+'firebase-app.js'),import(root+'firebase-messaging.js')]);
+   webSDK=messaging;
+   if(!await webSDK.isSupported())throw Error('Navegador sem suporte');
+   webMessaging=webSDK.getMessaging(sdk.initializeApp(pushConfig));
+   webSDK.onMessage(webMessaging,()=>load(true));
+  }
+  await navigator.serviceWorker.register('/family-push.js');
+  const registration=await navigator.serviceWorker.ready;
+  const address=await webSDK.getToken(webMessaging,{serviceWorkerRegistration:registration,...(pushConfig.vapid?{vapidKey:pushConfig.vapid}:{})});
+  if(!address||token!==owner)throw Error('Registro indisponível');
+  await call('/push',{registration:address});
+  subscribed=true;localStorage.setItem('familyPush','on');
+  $('activatePush').textContent='Desativar avisos neste navegador';
+  $('pushStatus').textContent='Avisos ativados neste navegador.';
+ }catch{if(manual)$('pushStatus').textContent='Não foi possível ativar. Confira as permissões e tente de novo.'}
+}
+$('activatePush').onclick=()=>act($('activatePush'),async()=>{
+ if(!subscribed)return enablePush(true);
+ await call('/push',{registration:null});
+ if(webMessaging)await webSDK.deleteToken(webMessaging).catch(()=>{});
+ subscribed=false;localStorage.removeItem('familyPush');
+ $('activatePush').textContent='Receber avisos neste navegador';
+ $('pushStatus').textContent='Avisos desativados neste navegador.';
+});
+const phrases={check:'Tudo bem?',call:'Pode me ligar?',coming:'Estou chegando',love:'Te amo!',calling:'Já vi, vou te ligar',ok:'Estou bem!',callme:'Me liga',help:'Preciso de ajuda'};
+let chatKey='',sending=false;
+function renderChat(){
+ const messages=state.messages||[],device=state.device;
+ if(messages[0]?.received&&$('chatError').textContent.startsWith('Recado salvo'))$('chatError').textContent='';
+ $('chat').hidden=!device?.chat;
+ const key=JSON.stringify([device?.pairing,messages]);
+ if(key===chatKey)return;
+ if($('compose').dataset.pairing!==device?.pairing){$('compose').open=false;$('chatError').textContent='';$('compose').dataset.pairing=device?.pairing||''}
+ chatKey=key;
+  const help=messages.find(m=>m.phrase==='help'||m.phrase==='callme');
+ const pending=help&&!messages.some(m=>m.phrase==='calling'&&m.at>=help.at);
+ $('callRequest').hidden=!pending;
+ $('requestText').textContent=pending?state.child+' · '+phrases[help.phrase]+' · '+clock(help.at):'';
+ const visible=messages.filter(m=>!pending||m!==help).slice(0,5);
+ $('messages').replaceChildren(...visible.map(m=>{
+  const child=m.sender==='child',who=m.mine?'Você':'Outro responsável';
+  const status=child?state.child:who+(m.received?' · recebido pelo celular':' · aguardando o celular');
+  return el('li',{},el(m.phrase==='help'?'strong':'b',{textContent:phrases[m.phrase]}),el('small',{textContent:status+' · '+clock(m.at)}))
+ }))
+}
+for(const phrase of ['check','call','coming','love','calling']){
+ const b=el('button',{type:'button',textContent:phrases[phrase]});
+ if(phrase==='calling')$('respond').onclick=()=>b.click();
+ b.onclick=async()=>{
+  if(sending)return;
+  sending=true;$('chatError').textContent='Enviando…';
+  try{
+   await call('/message',{id:crypto.randomUUID(),phrase,pairing:state.device.pairing});
+   $('compose').open=false;$('chatError').textContent='Recado salvo. Aguarde a confirmação do celular.';await load()
+  }catch(e){$('chatError').textContent=e.message}
+  finally{sending=false}
+ };
+ $('phrases').append(b)
+}
+// Uma tarefa avulsa nunca quita automaticamente o próximo lembrete.
+function matches(e,a,key){
+ if(e.alarm!==a.id||e.task!==a.task||(a.task==='custom'&&a.label!==e.label))return false;
+ return e.revision!=null && e.revision===a.updated && e.occurrence===key
+}
+function alarmStatus(a,device,late){
+ const receipt=device?.receipts?.find(r=>r.id===a.id&&r.revision===a.updated);
+ if(!receipt)return 'Aguardando confirmação do celular';
+ if(receipt.status==='expired')return 'Horário já passou';
+ if(receipt.status==='error')return 'Não foi possível agendar';
+ if(device.notify===0)return 'Avisos bloqueados no celular';
+ if(late)return 'Sem confirmação do aviso';
+ return receipt.status==='approximate'?'Agendado · horário aproximado':'Agendado no celular'
+}
+function expired(a){const d=childClock(Date.now());return !a.days&&(a.date<dayKey(d)||a.date===dayKey(d)&&a.time<=clock(d))}
+function when(a){if(!a.days)return a.date===dayKey(childClock(Date.now()))?'só hoje':'só em '+a.date.slice(8)+'/'+a.date.slice(5,7);if(a.days===127)return'todo dia';if(a.days===62)return'segunda a sexta';return SHORT.filter((_,i)=>a.days>>i&1).join(', ')}
 function row(a,info,end){const open=el('button',{className:'open',type:'button'},el('time',{textContent:a.time}),el('span',{},el('b',{textContent:title(a)}),el('small',{textContent:info})));
  if(a.id)open.onclick=()=>edit(a);else open.disabled=true;return el('li',{},open,...(end?[end]:[]))}
 function render(){
- const now=new Date(),key=dayKey(now),{device,events,alarms}=state;
+ const now=childClock(Date.now()),key=dayKey(now),{device,events,alarms}=state;
+ const first=new Date(now);first.setDate(first.getDate()-29);
+ $('historyDay').min=dayKey(first);$('historyDay').max=key;
  $('name').textContent=state.child;
- const minutes=device?Math.floor((state.now-device.seen)/6e4):0;
- $('seen').textContent=!device?'Celular ainda não conectado':minutes<2?'Celular conectado agora':minutes<60?`Celular visto há ${minutes} min`:minutes<1440?`Celular visto há ${Math.floor(minutes/60)} h`:`Sem contato há ${Math.floor(minutes/1440)} dia(s)`;
+ const zone=device?.zone&&device.zone!==Intl.DateTimeFormat().resolvedOptions().timeZone?' · Fuso do celular: '+device.zone:'';
+ $('seen').textContent=(!device?'Celular ainda não conectado':!device.seen?'Aguardando a primeira sincronização':'Último contato do celular em '+new Date(device.seen).toLocaleString('pt-BR'))+zone+(device?.notify===0?' · Avisos bloqueados':'');
+ renderChat();
  $('protect').hidden=!LOGIN||state.emails.length>0;$('emails').textContent=state.emails.length?'Entram nesta família: '+state.emails.join(', ')+'.':'';
- $('pair').hidden=!!device;$('unpair').hidden=!device;$('logout').hidden=!state.emails.length;
+ $('pair').hidden=!!device;$('unpair').hidden=!device;$('settingsCode').hidden=!device;$('logout').hidden=!state.emails.length;
  const used=new Set(),rows=[];
- for(const a of alarms){if(!a.active||!(a.days?a.days>>now.getDay()&1:a.date===key))continue;
-  const mine=events.filter(e=>e.alarm===a.id),done=mine.find(e=>e.kind==='done')||events.find(e=>e.kind==='done'&&!e.alarm&&!used.has(e)&&e.task===a.task&&a.task!=='custom'),seen=mine.find(e=>e.kind==='shown');
+ for(const a of alarms){
+  if(!a.active||!(a.days?a.days>>now.getDay()&1:a.date===key))continue;
+  const mine=events.filter(e=>matches(e,a,key)),done=mine.find(e=>e.kind==='done'),started=mine.find(e=>e.kind==='started'),notice=mine.find(e=>e.kind==='shown');
   if(done)used.add(done);
-  const late=a.time<=clock(now),got=device&&device.seen>=a.updated;
-  rows.push([a.time,row(a,done?'Feito às '+clock(done.at):seen?'Avisado às '+clock(seen.at)+', ainda sem resposta':!got?'Ainda não chegou ao celular da criança':late?'Sem confirmação do aviso':'Vai avisar às '+a.time,done?el('span',{className:'done',textContent:'✓ Feito'}):null)])}
- for(const e of events)if(e.kind==='done'&&!used.has(e)&&!alarms.some(a=>a.id===e.alarm&&a.active&&(a.days?a.days>>now.getDay()&1:a.date===key)))rows.push([clock(e.at),row({time:clock(e.at),task:e.task,label:e.label},e.alarm?'Feito':'Feito por conta própria',el('span',{className:'done',textContent:'✓ Feito'}))]);
+  const status=done?'Confirmou às '+eventTime(done.at):started?'Iniciou às '+eventTime(started.at):notice?'Aviso enviado ao sistema às '+eventTime(notice.at):alarmStatus(a,device,a.time<=clock(now));
+  rows.push([a.time,row(a,status,done?el('span',{className:'done',textContent:'✓ Feito'}):null)])
+ }
+ for(const e of events)if(e.kind==='done'&&!used.has(e)){
+  rows.push([eventTime(e.at),row({time:eventTime(e.at),task:e.task,label:e.label},e.alarm?'Feito às '+eventTime(e.at)+' · histórico':'Feito por conta própria',el('span',{className:'done',textContent:'✓ Feito'}))])
+ }
  rows.sort((x,y)=>x[0]<y[0]?-1:1);
  $('today').replaceChildren(...rows.length?rows.map(r=>r[1]):[el('li',{},'Nada marcado para hoje. Crie o primeiro alarme.')]);
  $('mood').src=SITE+(events.some(e=>e.kind==='done')?'pingo_affection.webp':now.getHours()>=21?'pingo_sleep.webp':'pingo.webp');
  $('allBox').hidden=!alarms.length;
- $('all').replaceChildren(...alarms.map(a=>{const s=el('button',{className:'switch',type:'button'});s.setAttribute('role','switch');s.setAttribute('aria-checked',!!a.active);s.setAttribute('aria-label',title(a)+' às '+a.time);
-  s.onclick=()=>act(s,async()=>{await call('/alarm',{...a,active:!a.active,date:a.days?null:dayKey(onceDate(a.time))});await load()});return row(a,when(a),s)}))}
+ $('all').replaceChildren(...alarms.map(a=>{const s=el('button',{className:'switch',type:'button'});s.setAttribute('role','switch');s.setAttribute('aria-checked',!!a.active&&!expired(a));s.disabled=expired(a);s.setAttribute('aria-label',title(a)+' às '+a.time);
+  s.onclick=()=>act(s,async()=>{await call('/alarm/toggle',{id:a.id,active:!a.active});await load()});return row(a,(expired(a)?'Encerrado · ':!a.active?'Pausado · ':'')+when(a),s)}))}
 async function act(b,fn,err){b.disabled=true;if(err)err.textContent='';try{await fn()}catch(e){err?err.textContent=e.message:toast(e.message)}finally{b.disabled=false}}
-function edit(a){draft=a?{...a}:{task:'teeth',label:'',time:'20:00',days:127,active:1};$('editorTitle').textContent=a?'Mudar alarme':'Novo alarme';$('remove').hidden=!a;$('label').value=draft.label;$('time').value=draft.time;$('editorError').textContent='';paint();$('editor').showModal()}
-function onceDate(time=$('time').value||'00:00'){const d=new Date();if(time<=clock(d))d.setDate(d.getDate()+1);return d}
+function edit(a){$('reloadAlarm').hidden=true;draft=a?{...a}:{task:'teeth',label:'',time:'20:00',days:127,active:1};$('editorTitle').textContent=a?'Mudar alarme':'Novo alarme';$('remove').hidden=!a;$('label').value=draft.label;$('time').value=draft.time;$('editorError').textContent='';paint();if(!$('editor').open)$('editor').showModal()}
+function onceDate(time=$('time').value||'00:00'){const d=childClock(Date.now());if(time<=clock(d))d.setDate(d.getDate()+1);return d}
 function paint(){
  for(const b of $('tasks').children)b.setAttribute('aria-pressed',b.value===draft.task);
  [...$('days').children].forEach((b,i)=>b.setAttribute('aria-pressed',!!(draft.days>>i&1)));
  $('customBox').hidden=draft.task!=='custom';
- $('once').textContent=draft.days?'':'Sem repetição: toca uma vez, '+(dayKey(onceDate())===dayKey(new Date())?'hoje.':'amanhã.')}
+ $('once').textContent=draft.days?'':draft.id&&draft.date&&draft.time===$('time').value?'Data mantida: '+draft.date.split('-').reverse().join('/')+(expired(draft)?' · Encerrado. Altere o horário para reagendar.':''):'Sem repetição: toca uma vez, '+(dayKey(onceDate())===dayKey(childClock(Date.now()))?'hoje.':'amanhã.')}
 for(const k in TASKS)$('tasks').append(el('button',{type:'button',value:k,textContent:TASKS[k],onclick(){draft.task=k;paint()}}));
 DAYS.forEach((d,i)=>{const b=el('button',{type:'button',textContent:d,onclick(){draft.days^=1<<i;paint()}});b.setAttribute('aria-label',DAYNAMES[i]);$('days').append(b)});
 $('time').oninput=paint;$('add').onclick=()=>edit();$('closeEditor').onclick=()=>$('editor').close();
-$('alarmForm').onsubmit=e=>{e.preventDefault();act($('save'),async()=>{await call('/alarm',{...draft,label:draft.task==='custom'?$('label').value:'',time:$('time').value,active:true,date:draft.days?null:dayKey(onceDate())});$('editor').close();toast('Alarme salvo. O celular da criança costuma receber em até 15 minutos, ou ao abrir o Pet Hour.');await load()},$('editorError'))};
-$('remove').onclick=()=>act($('remove'),async()=>{await call('/alarm/delete',{id:draft.id});$('editor').close();toast('Alarme apagado.');await load()},$('editorError'));
+$('reloadAlarm').onclick=async()=>{await load();const current=state.alarms.find(a=>a.id===draft.id);if(current)edit(current);else $('editor').close()};
+$('alarmForm').onsubmit=e=>{
+ e.preventDefault();act($('save'),async()=>{
+  const time=$('time').value,date=draft.days?null:draft.date&&time===draft.time?draft.date:dayKey(onceDate(time));
+  try{await call('/alarm',{...draft,label:draft.task==='custom'?$('label').value:'',time,active:!!draft.active,date})}
+  catch(error){if(draft.id)$('reloadAlarm').hidden=false;throw error}
+  $('editor').close();toast(draft.active?'Alarme salvo. Aguarde a confirmação do celular.':'Alarme salvo e mantido em pausa.');await load()
+ },$('editorError'))
+};
+$('remove').onclick=()=>act($('remove'),async()=>{
+ try{await call('/alarm/delete',{id:draft.id,updated:draft.updated})}
+ catch(error){$('reloadAlarm').hidden=false;throw error}
+ $('editor').close();toast('Alarme apagado.');await load()
+},$('editorError'));
 const enter=async out=>{token=out.token;ticket=null;protecting=false;localStorage.setItem('token',token);await load()};
 async function finish(t,link){const r=await call('/login/finish',{ticket:t,link});
  if(r.token)return enter(r);
@@ -186,12 +390,19 @@ $('join').onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>enter(await c
 $('haveCode').onclick=()=>{$('join').hidden=false;$('haveCode').hidden=true;$('code').focus()};
 const code=(button,role,box,info)=>button.onclick=()=>act(button,async()=>{const r=await call('/code',{role});box.textContent=r.code.slice(0,4)+' '+r.code.slice(4);box.hidden=false;info.textContent=`Vale por ${r.minutes} minutos e só uma vez.`;button.textContent='Gerar outro código'});
 code($('getCode'),'child',$('childCode'),$('codeInfo'));code($('invite'),'parent',$('parentCode'),$('parentInfo'));
+$('settingsCode').onclick=()=>act($('settingsCode'),async()=>{
+ const result=await call('/settings/code',{});
+ $('settingsValue').textContent=result.code.slice(0,4)+' '+result.code.slice(4);
+ $('settingsValue').hidden=false;
+ $('settingsInfo').textContent='Digite na Área dos pais do Android. Vale por cinco minutos e só uma vez.';
+});
+$('familyBox').addEventListener('close',()=>{$('settingsValue').hidden=true;$('settingsValue').textContent='';$('settingsInfo').textContent=''});
 $('family').onclick=()=>$('familyBox').showModal();$('closeFamily').onclick=()=>$('familyBox').close();
 // Pede um segundo toque em vez de abrir uma janela do navegador.
 const twice=(b,ask,fn)=>{const first=b.textContent;b.onclick=()=>{if(b.dataset.sure){act(b,fn);delete b.dataset.sure;b.textContent=first}else{b.dataset.sure=1;b.textContent=ask;setTimeout(()=>{delete b.dataset.sure;b.textContent=first},5000)}}};
 twice($('unpair'),'Toque de novo para desconectar o celular atual',async()=>{await call('/device/delete',{});$('familyBox').close();await load()});
-twice($('logout'),'Toque de novo para sair',async()=>{await call('/logout',{});localStorage.removeItem('token');location.reload()});
-twice($('wipe'),'Toque de novo para apagar tudo, sem volta',async()=>{await call('/family/delete',{});localStorage.removeItem('token');location.reload()});
+twice($('logout'),'Toque de novo para sair',async()=>{await call('/logout',{});localStorage.removeItem('token');localStorage.removeItem('familyPush');location.reload()});
+twice($('wipe'),'Toque de novo para apagar tudo, sem volta',async()=>{await call('/family/delete',{});localStorage.removeItem('token');localStorage.removeItem('familyPush');location.reload()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});setInterval(()=>{if(!document.hidden)load(true)},20000);
 const back=location.hash.slice(1);if(back)history.replaceState(null,'','/');
 if(back==='login')load(true).then(()=>finish()).catch(e=>{$('welcomeError').textContent=e.message;toast(e.message);show();load()});

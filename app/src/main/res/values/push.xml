@@ -1,0 +1,7 @@
+<resources>
+    <!-- Identificadores públicos do cliente Firebase. -->
+    <string name="google_app_id" translatable="false">1:439894114512:android:4993135b0b9c78a8b19ed5</string>
+    <string name="google_api_key" translatable="false">AIzaSyDutPqq6_YtwL_Xy9d8BKZVHYR-fh6vXbU</string>
+    <string name="gcm_defaultSenderId" translatable="false">439894114512</string>
+    <string name="project_id" translatable="false">pet-hour</string>
+</resources>

@@ -83,7 +83,7 @@
   <string name="pet_mood_sleepy">Soninho</string>
   <string name="pet_description">%1$s, %2$s</string>
   <string name="link_title">Conectar aos pais</string>
-  <string name="link_help">No Pet Hour Parents, toque em Gerar código e digite o código aqui. O apelido, os alarmes e as tarefas feitas passam a ser enviados para os responsáveis pela internet.</string>
+  <string name="link_help">No Pet Hour Parents, toque em Gerar código e digite o código aqui. O apelido, os alarmes e as tarefas feitas passam a ser enviados para os responsáveis pela internet. Os responsáveis também veem o início das tarefas por alarme, o estado dos avisos, o fuso e os recados prontos por uma hora.</string>
   <string name="link_code">Código de 8 letras e números</string>
   <string name="link_connect">Conectar</string>
   <string name="link_on">Conectado como %1$s. Alarmes recebidos: %2$d.</string>
@@ -95,4 +95,28 @@
   <string name="link_notice">Seu pet está esperando. Vamos juntos?</string>
   <string name="lullaby_playing">Canção de ninar tocando</string>
   <string name="timer_end_channel">Fim do timer</string>
+  <string name="family_talk">Falar com a família</string>
+  <string name="family_check">Tudo bem?</string>
+  <string name="family_call">Pode me ligar?</string>
+  <string name="family_coming">Estou chegando</string>
+  <string name="family_calling">Já vi, vou te ligar</string>
+  <string name="family_love">Te amo!</string>
+  <string name="family_ok">Estou bem!</string>
+  <string name="family_callme">Me liga</string>
+  <string name="family_help">Preciso de ajuda</string>
+  <string name="family_from">Família · %1$s · %2$s</string>
+  <string name="family_sent">Você · %1$s · %2$s</string>
+  <string name="family_delay">Pode demorar. Se for urgente, ligue ou peça ajuda a um adulto.</string>
+  <string name="family_refresh">Atualizar</string>
+  <string name="family_dial">Ligar</string>
+  <string name="family_no_dial">Não há telefone disponível neste aparelho.</string>
+  <string name="family_failed">Envio não confirmado. Tente de novo ou ligue.</string>
+  <string name="family_saved">Recado enviado. Sua família pode demorar a ver.</string>
+  <string name="family_notice">Recado da família</string>
+  <string name="family_number">Telefone da família</string>
+  <string name="family_number_help">Opcional. Salvo apenas aqui. O botão Ligar abre o telefone para confirmar a chamada. Deixe em branco para apagar.</string>
+  <string name="family_number_error">Digite de 8 a 15 números.</string>
+  <string name="family_disconnect">Desconectar e apagar recados e lembretes deste aparelho? O progresso fica salvo.</string>
+  <string name="family_unlink">Desconectado aqui. A confirmação dos pais depende da internet.</string>
+  <string name="parents_remote_code">No painel Pet Hour Parents, abra Família e gere o código para abrir a Área dos pais. Ele vale por cinco minutos e só pode ser usado neste celular.</string>
 </resources>

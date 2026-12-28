@@ -9,6 +9,8 @@ def main():
     runner = "br.com.timerinfantil.test/br.com.timerinfantil.tests.SmokeInstrumentation"
     # --parents inclui o alarme de ponta a ponta, que usa o servidor publicado.
     extra = ["-e", "parents", "true"] if "--parents" in sys.argv else []
+    if "--production-push" in sys.argv:
+        extra = ["-e", "parents", "true", "-e", "productionPush", "true"]
     result = subprocess.run(
         ["adb", "shell", "am", "instrument", "-w", *extra, runner],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=480,

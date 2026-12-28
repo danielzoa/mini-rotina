@@ -41,6 +41,16 @@ public final class ProgressStore {
         return new java.util.ArrayList<>(java.util.Arrays.asList(prefs.getString("open_sessions", "").split(",")));
     }
 
+    /** A confirmação pelo aviso atualiza a missão sem dar os pontos do timer. */
+    public boolean markDone(String activity) {
+        synchronized (ProgressStore.class) {
+            String date = today();
+            Set<String> done = tasks(date);
+            if (!done.add(activity)) return true;
+            return prefs.edit().putString("mission_date", date).putStringSet("mission_tasks", done).commit();
+        }
+    }
+
     // Uma estrela por sessão concluída. Repetições não contam duas vezes na missão diária.
     public boolean complete(String session, String activity) {
         synchronized (ProgressStore.class) {
