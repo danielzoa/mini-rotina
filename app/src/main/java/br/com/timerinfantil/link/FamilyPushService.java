@@ -35,7 +35,7 @@ public final class FamilyPushService extends FirebaseMessagingService {
     @Override public void onMessageReceived(RemoteMessage message) {
         if (!"family".equals(message.getData().get("petHour")) || !new LinkStore(this).linked()) return;
         // Garante um aviso genérico mesmo se a busca do conteúdo for adiada pelo Android.
-        FamilyMessages.notifyParentMessage(this, System.currentTimeMillis()+600000L);
+        FamilyMessages.notifyParentMessage(this, System.currentTimeMillis()+600000L, true);
         SyncJob.now(this);
     }
 }

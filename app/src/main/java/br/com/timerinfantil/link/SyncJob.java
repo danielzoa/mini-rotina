@@ -208,7 +208,7 @@ public final class SyncJob extends JobService {
                     JSONObject latest = store.latestMessage();
                     if (latest == null) FamilyMessages.dismiss(context);
                     else if (!oldId.equals(latest.optString("id")) && "parent".equals(latest.optString("sender"))) {
-                        FamilyMessages.notifyParentMessage(context, latest.optLong("expires"));
+                        FamilyMessages.notifyParentMessage(context, latest.optLong("expires"), false);
                         changed = true;
                     }
                 }

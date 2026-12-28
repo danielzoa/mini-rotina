@@ -129,6 +129,14 @@ public class SmokeInstrumentation extends Instrumentation {
         }
     }
 
+    /** Mostra o que cobria a tela quando o item esperado não apareceu. */
+    private String texts(AccessibilityNodeInfo node) {
+        if (node == null) return "";
+        StringBuilder all = new StringBuilder(node.getText() == null ? "" : "[" + node.getText() + "]");
+        for (int i = 0; i < node.getChildCount(); i++) all.append(texts(node.getChild(i)));
+        return all.toString();
+    }
+
     private void chooseDialogItem(Activity home, int button, String label) {
         getUiAutomation();
         runOnMainSync(() -> home.findViewById(button).performClick());
@@ -151,7 +159,8 @@ public class SmokeInstrumentation extends Instrumentation {
             SystemClock.sleep(100);
         }
         check(root != null, "Dialog accessibility root available");
-        check(!bounds.isEmpty(), "Dialog choice visible: " + label);
+        check(!bounds.isEmpty(), "Dialog choice visible: " + label
+                + (bounds.isEmpty() ? " / active window: " + root.getPackageName() + " " + texts(root) : ""));
         int dialogWindow = root.getWindowId();
         // List rows can handle touch even when their text node exposes no accessibility click action.
         long downTime = pressWhenReachable(bounds);
@@ -377,6 +386,8 @@ public class SmokeInstrumentation extends Instrumentation {
         Bundle result = new Bundle();
         try {
             Context context = getTargetContext();
+            // Um aviso do sistema ("não está respondendo") em emulador lento cobriria os diálogos do app.
+            shell("settings put global hide_error_dialogs 1");
             for (String name : new String[]{"settings", "routine", "rewards", "link"}) {
                 context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit();
             }
