@@ -126,6 +126,21 @@ await call('/join', '', { code: invite, role: 'parent', ticket: 'vencido' }, 422
 await call('/join', '', { code: invite, role: 'parent', ticket: await ticketOf() }, 409); // email de outra família
 await call('/join', '', { code: invite, role: 'parent', ticket: await ticketOf({ email: 'tia@x.com' }) }); // o convite sobreviveu aos dois erros
 assert.deepEqual((await call('/state', B)).emails, ['pai@x.com', 'tia@x.com']); // família criada por código foi mantida
+// Remoção: só o criador, derruba acessos e convites, e não atinge o próprio criador
+const T = (await call('/login/finish', '', { ticket: await ticketOf({ email: 'tia@x.com' }) })).token, B2 = (await call('/join', '', { code: (await call('/code', B, { role: 'parent' })).code, role: 'parent' })).token;
+await call('/push', T, { registration: 'navegador-da-tia-registrado' });
+await call('/parent/remove', T, { id: 'pai@x.com' }, 403); await call('/family/delete', T, {}, 403);
+assert.equal((await call('/state', T)).owner, false); assert.equal((await call('/state', B)).owner, true);
+await call('/parent/remove', B, { id: 'pai@x.com' }, 400); await call('/parent/remove', M, { id: 'tia@x.com' }, 404);
+const back = (await call('/code', T, { role: 'parent' })).code;
+await call('/parent/remove', B, { id: 'tia@x.com' });
+await call('/state', T, undefined, 401); await call('/join', '', { code: back, role: 'parent' }, 404);
+assert.equal((await call('/login/finish', '', { ticket: await ticketOf({ email: 'tia@x.com' }) })).needsFamily, true, 'email removido não volta');
+assert.equal((await db.prepare("SELECT COUNT(*) n FROM push_devices WHERE registration='navegador-da-tia-registrado'").first()).n, 0);
+const byCode = (await call('/state', B)).people.find(p => !p.email); await call('/state', B2);
+await call('/parent/remove', B, { id: byCode.id }); await call('/state', B2, undefined, 401);
+const PB = (await call('/login/finish', '', { ticket: (await call('/login/email', '', { idToken: 'tok-ok' })).ticket })).token;
+assert.equal((await call('/state', PB)).owner, true, 'o criador recupera o poder entrando com o email');
 await call('/logout', M2, {}); await call('/state', M2, undefined, 401); await call('/state', M);
 await call('/family/delete', M, {});
 assert.equal((await call('/login/finish', '', { ticket: await ticketOf() })).needsFamily, true, 'apagar a família solta o email');
@@ -186,8 +201,13 @@ await solo.context().addCookies([{ name, value, url: 'https://localhost:8799', s
 await solo.goto('about:blank'); await solo.goto(base + '/#login'); await solo.waitForSelector('#linkBox:not([hidden])');
 assert.match(await solo.textContent('#linkText'), /ana\.pai@x\.com/); assert.deepEqual((await call('/state', S)).emails, []); await solo.setViewportSize({ width: 390, height: 844 }); await solo.screenshot({ path: shots + '/1d-ligar.png', fullPage: true });
 await solo.click('#linkYes'); await solo.waitForSelector('#home:not([hidden])'); assert.deepEqual((await call('/state', S)).emails, ['ana.pai@x.com']);
+await page.evaluate(() => load(true)); await page.waitForFunction(() => document.querySelectorAll('#people li').length === 2);
+assert.equal(await other.evaluate(() => document.querySelectorAll('#people button').length), 0, 'convidado não vê Remover'); assert.equal(await other.evaluate(() => document.querySelector('#wipe').hidden), true);
+await shot('editor-responsaveis');
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'sem rolagem lateral');
-assert.deepEqual(errors, []); assert.equal((await call('/state', await page.evaluate(() => localStorage.token))).emails.join(), 'lia.mae@x.com,vo@x.com'); console.log('Tela OK');
+assert.deepEqual(errors, []); assert.equal((await call('/state', await page.evaluate(() => localStorage.token))).emails.join(), 'lia.mae@x.com,vo@x.com');
+await page.click('#people button'); await page.click('#people button'); await page.waitForFunction(() => document.querySelectorAll('#people li').length === 1);
+await other.evaluate(() => load(true)); await other.waitForSelector('#welcome:not([hidden])'); console.log('Tela OK');
 // O painel não pode confundir contato, entrega e conclusão.
 {
   const parent = (await call('/family', '', { child: 'Lia',ticket:await ticketOf({email:'lia.test@example.com'}) })).token;

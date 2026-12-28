@@ -28,6 +28,6 @@ Para testar o Android com o Worker local, inicie `node parents/test.mjs --serve`
 
 O painel usa o Worker pet-hour-parents. Para futuras atualizações, aplique primeiro o esquema adicional ao D1. A agenda de limpeza é horária. A configuração do Firebase requer os registros públicos de cliente e uma conta de serviço dedicada ao envio, mantida em `FCM_CREDENTIALS` no Cloudflare. Opcionalmente, configure a chave pública web em `FCM_WEB_VAPID`. A API de mensagens continua disponível sem essa configuração.
 
-O Android vinculado pede um código da tela **Família > Abrir a Área dos pais no Android**. O código vale cinco minutos, funciona uma vez e só no aparelho atual. O app desvinculado conserva a barreira simples para iniciar o pareamento. A revogação individual de outro responsável ainda é pendente.
+O Android vinculado pede um código da tela **Família > Abrir a Área dos pais no Android**. O código vale cinco minutos, funciona uma vez e só no aparelho atual. O app desvinculado conserva a barreira simples para iniciar o pareamento. Só quem criou a família remove outro responsável ou apaga a família, em **Família > Responsáveis**. A remoção derruba os acessos da pessoa e os convites pendentes.
 
 O teste opcional `python tests/run_android_smoke.py --production-push` usa família fictícia no Worker publicado e um emulador dedicado com Google Play Serviços. Ele valida o código e o recebimento com a tela apagada.

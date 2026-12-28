@@ -36,10 +36,28 @@ async function body(request) {
   return data;
 }
 
-async function addToken(db, family, role) {
-  const token = secret();
-  await db.prepare('INSERT INTO tokens VALUES (?,?,?,?)').bind(await digest(token), family, role, Date.now()).run();
+// Guarda qual email abriu cada acesso, para remover a pessoa certa depois.
+async function addParent(db, family, email, owner) {
+  const token = secret(), hash = await digest(token);
+  const writes = [
+    db.prepare("INSERT INTO tokens VALUES (?,?,'parent',?)").bind(hash, family, Date.now()),
+    db.prepare('INSERT INTO parent_devices VALUES (?,?,?)').bind(hash, family, email || null),
+  ];
+  if (owner) writes.push(db.prepare('INSERT INTO owners VALUES (?,?,?)').bind(family, hash, email || null));
+  await db.batch(writes);
   return token;
+}
+
+// Só quem criou a família remove outro responsável. Vale o email do criador ou, sem email, o aparelho dele.
+async function parentsOf(db, family, device) {
+  const owner = await db.prepare('SELECT device,email FROM owners WHERE family=?').bind(family).first();
+  const { results } = await db.prepare("SELECT t.hash,t.seen AS since,p.email FROM tokens t LEFT JOIN parent_devices p ON p.device=t.hash WHERE t.family=? AND t.role='parent' ORDER BY t.seen").bind(family).all();
+  const accounts = (await db.prepare('SELECT email FROM accounts WHERE family=? ORDER BY email').bind(family).all()).results.map(r => r.email);
+  const mine = results.find(r => r.hash === device);
+  const isOwner = r => !!owner && (r.hash === owner.device || !!owner.email && r.email === owner.email);
+  const people = accounts.map(email => ({ id: email, email, me: mine?.email === email, owner: owner?.email === email }));
+  for (const r of results) if (!accounts.includes(r.email)) people.push({ id: r.hash, since: r.since, me: r.hash === device, owner: isOwner(r) });
+  return { people, owner: !!mine && isOwner(mine) };
 }
 
 // Liga o email à família para o responsável recuperar tudo em outro celular.
@@ -47,6 +65,7 @@ async function linkAccount(db, ticket, family) {
   const email = await login.emailOf(db, ticket, true);
   const row = await db.prepare('INSERT INTO accounts VALUES (?,?) ON CONFLICT(email) DO UPDATE SET email=email RETURNING family').bind(email, family).first();
   if (row.family !== family) throw new Fail(409, 'Esse email já está em outra família.');
+  return email;
 }
 
 // Família em que o email já entra, se houver.
@@ -152,9 +171,9 @@ async function api(request, env, url, ctx) {
     const child = text(data.child, 24);
     if (!child) throw new Fail(400, 'Escreva um apelido.');
     const id = crypto.randomUUID();
-    if (data.ticket) await linkAccount(db, data.ticket, id);
+    const email = data.ticket && await linkAccount(db, data.ticket, id);
     await db.prepare('INSERT INTO families VALUES (?,?,?)').bind(id, child, Date.now()).run();
-    return json({ token: await addToken(db, id, 'parent') });
+    return json({ token: await addParent(db, id, email, true) });
   }
   if (route === 'POST /join') {
     const data = await body(request);
@@ -168,14 +187,14 @@ async function api(request, env, url, ctx) {
     // DELETE ... RETURNING garante uso único mesmo com dois pedidos ao mesmo tempo.
     const row = await db.prepare('DELETE FROM codes WHERE code=? AND role=? AND expires>? RETURNING family').bind(code, role, Date.now()).first();
     if (!row) throw new Fail(404, 'Código errado ou vencido. Peça outro.');
-    if (role === 'parent' && data.ticket) await linkAccount(db, data.ticket, row.family);
+    const email = role === 'parent' && data.ticket && await linkAccount(db, data.ticket, row.family);
     if (role === 'child') {
       const token = secret();
       await db.batch([...forgetDevice(db,row.family),
         db.prepare("INSERT INTO tokens VALUES (?,?,'child',?)").bind(await digest(token),row.family,Date.now())]);
       return json({ token });
     }
-    return json({ token: await addToken(db, row.family, role) });
+    return json({ token: await addParent(db, row.family, email) });
   }
 
   if (route === 'POST /login/email') return json({ ticket: await login.emailTicket(env, text((await body(request)).idToken, 4000)) });
@@ -190,11 +209,16 @@ async function api(request, env, url, ctx) {
       if (account && account !== current) throw new Fail(409, 'Esse email já está em outra família.');
       if (!account && data.link !== true) return reply({ email, ticket, confirm: true });
       await linkAccount(db, ticket, current);
+      const device = await deviceHash(request);
+      await db.batch([
+        db.prepare('INSERT INTO parent_devices VALUES (?,?,?) ON CONFLICT(device) DO UPDATE SET email=excluded.email').bind(device, current, email),
+        db.prepare('UPDATE owners SET email=? WHERE family=? AND device=? AND email IS NULL').bind(email, current, device),
+      ]);
       return reply({ linked: true });
     }
     if (!account) return reply({ email, ticket, needsFamily: true });
     await login.emailOf(db, ticket, true);
-    return reply({ token: await addToken(db, account, 'parent') });
+    return reply({ token: await addParent(db, account, email) });
   }
 
   if (route === 'POST /message') return message(request,env,ctx,'parent');
@@ -282,8 +306,8 @@ async function api(request, env, url, ctx) {
     const messages = device?.chat ? await recent(db,family,device.hash,await deviceHash(request)) : [];
     if (device) { delete device.hash; device.receipts = JSON.parse(device.receipts || '[]'); }
     const events = (await db.prepare('SELECT e.alarm,e.task,e.label,e.kind,e.at,c.revision,c.occurrence FROM events e LEFT JOIN event_context c ON c.family=e.family AND c.id=e.id WHERE e.family=? AND e.day=? AND e.at>=? ORDER BY e.at').bind(family,day,cutoff()).all()).results;
-    const emails = (await db.prepare('SELECT email FROM accounts WHERE family=? ORDER BY email').bind(family).all()).results.map(r => r.email);
-    return json({ child, device, events, emails, messages, alarms: await listAlarms(db, family), now: Date.now() });
+    const { people, owner } = await parentsOf(db, family, await deviceHash(request));
+    return json({ child, device, events, emails: people.filter(p => p.email).map(p => p.email), people, owner, messages, alarms: await listAlarms(db, family), now: Date.now() });
   }
   if (route === 'POST /alarm/toggle') {
     const data = await body(request);
@@ -332,13 +356,33 @@ async function api(request, env, url, ctx) {
     await db.batch(forgetDevice(db,family));
     return json({ ok: true });
   }
+  if (route === 'POST /parent/remove') {
+    const id = text((await body(request)).id, 254), { people, owner } = await parentsOf(db, family, await deviceHash(request));
+    if (!owner) throw new Fail(403, 'Só quem criou a família pode remover um responsável.');
+    const person = people.find(p => p.id === id);
+    if (!person) throw new Fail(404, 'Essa pessoa já saiu da família.');
+    if (person.owner || person.me) throw new Fail(400, 'Quem criou a família não pode ser removido.');
+    // Convites e códigos pendentes também caem: a pessoa removida pode ter gerado um para voltar.
+    const devices = person.email ? 'SELECT device FROM parent_devices WHERE family=? AND email=?' : 'SELECT hash FROM tokens WHERE family=? AND hash=?';
+    await db.batch([
+      db.prepare("DELETE FROM codes WHERE family=?").bind(family),
+      db.prepare('DELETE FROM settings_codes WHERE family=?').bind(family),
+      db.prepare('DELETE FROM accounts WHERE family=? AND email=?').bind(family, person.email || ''),
+      db.prepare(`DELETE FROM push_devices WHERE device IN (${devices})`).bind(family, id),
+      db.prepare(`DELETE FROM tokens WHERE role='parent' AND hash IN (${devices})`).bind(family, id),
+      db.prepare('DELETE FROM parent_devices WHERE family=? AND (email=? OR device=?)').bind(family, id, id),
+    ]);
+    return json({ ok: true });
+  }
   if (route === 'POST /logout') {
     const device = await deviceHash(request);
-    await db.batch(['push_devices','tokens'].map(table => db.prepare('DELETE FROM '+table+' WHERE '+(table==='tokens'?'hash':'device')+'=?').bind(device)));
+    await db.batch(['push_devices','parent_devices','tokens'].map(table => db.prepare('DELETE FROM '+table+' WHERE '+(table==='tokens'?'hash':'device')+'=?').bind(device)));
     return json({ ok: true });
   }
   if (route === 'POST /family/delete') {
-    await db.batch([...['tokens', 'codes', 'alarms', 'events', 'accounts', 'event_context', 'device_state', 'messages', 'settings_codes', 'push_devices'].map(t => db.prepare(`DELETE FROM ${t} WHERE family=?`).bind(family)),
+    // Sem isto, um convidado contornaria a regra apagando a família inteira.
+    if (!(await parentsOf(db, family, await deviceHash(request))).owner) throw new Fail(403, 'Só quem criou a família pode apagar tudo.');
+    await db.batch([...['tokens', 'codes', 'alarms', 'events', 'accounts', 'event_context', 'device_state', 'messages', 'settings_codes', 'push_devices', 'parent_devices', 'owners'].map(t => db.prepare(`DELETE FROM ${t} WHERE family=?`).bind(family)),
       db.prepare('DELETE FROM families WHERE id=?').bind(family)]);
     return json({ ok: true });
   }
