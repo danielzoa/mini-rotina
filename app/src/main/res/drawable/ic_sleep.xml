@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lua. Desenho próprio do Pet Hour, na paleta do app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+        <path android:pathData="M29,5.5 Q16,7 13.5,19 Q11.5,33 23,39.5 Q34,44.5 42.5,35 Q30,35.5 25.5,25.5 Q22,15 29,5.5Z" android:fillColor="#FFCE63"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M36.5,8 L38.5,12.2 L43.1,12.8 L39.7,16 L40.6,20.6 L36.5,18.3 L32.4,20.6 L33.3,16 L29.9,12.8 L34.5,12.2Z" android:fillColor="#FFF8E9"
+            android:strokeColor="#173550" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

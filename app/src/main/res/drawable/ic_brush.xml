@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Escova de dentes. Desenho próprio do Pet Hour, na paleta do app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <group android:pivotX="24" android:pivotY="24" android:rotation="-38">
+        <path android:pathData="M6,26 H42 Q45.5,26 45.5,29 Q45.5,32 42,32 H6 Q2.5,32 2.5,29 Q2.5,26 6,26Z" android:fillColor="#FF946E"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M5,26 V18.5 H19 V26Z" android:fillColor="#FFFFFF"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M9.7,19 V25.5 M14.3,19 V25.5"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M4,18 Q3,13 7.5,13.5 Q8.5,9.5 12.5,11 Q17,9.5 17,13.5 Q21.5,14 20,18Z" android:fillColor="#8BD8C7"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M30,29 H39"
+            android:strokeColor="#173550" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

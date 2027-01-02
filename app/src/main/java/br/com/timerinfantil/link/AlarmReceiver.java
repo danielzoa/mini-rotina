@@ -133,7 +133,7 @@ public final class AlarmReceiver extends BroadcastReceiver {
         Context words = localized(context);
         String id = alarm.optString("id");
         int index = LinkStore.index(alarm.optString("task"));
-        String title = index < 0 ? "⭐ " + alarm.optString("label")
+        String title = index < 0 ? alarm.optString("label")
                 : words.getString(words.getResources().getIdentifier(LinkStore.labelResource(index), "string", context.getPackageName()));
 
         NotificationManager manager = context.getSystemService(NotificationManager.class);

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mochila. Desenho próprio do Pet Hour, na paleta do app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+        <path android:pathData="M18.5,11 V8 Q18.5,4 24,4 Q29.5,4 29.5,8 V11"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M10.5,26 H8 Q5,26 5,29 V37 Q5,40 8,40 H10.5Z" android:fillColor="#095D56"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M37.5,26 H40 Q43,26 43,29 V37 Q43,40 40,40 H37.5Z" android:fillColor="#095D56"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M10.5,22 Q10.5,10 24,10 Q37.5,10 37.5,22 V39 Q37.5,44 32.5,44 H15.5 Q10.5,44 10.5,39Z" android:fillColor="#FF946E"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M15.5,29 H32.5 V37 Q32.5,39.5 30,39.5 H18 Q15.5,39.5 15.5,37Z" android:fillColor="#FFCE63"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M15.5,29 Q24,36 32.5,29"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M19,19 H29"
+            android:strokeColor="#173550" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

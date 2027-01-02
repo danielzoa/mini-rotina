@@ -28,6 +28,9 @@ public class MainActivity extends LocalizedActivity {
         "Dever de casa", "Leitura", "Dormir"};
     private final int[] labels = {R.string.activity_brush_teeth, R.string.activity_school,
         R.string.activity_clean_room, R.string.activity_homework, R.string.activity_reading, R.string.activity_sleep};
+    // Mesma ordem dos nomes: o desenho da tarefa repete o do botão no cartão da próxima aventura.
+    private final int[] icons = {R.drawable.ic_brush, R.drawable.ic_school, R.drawable.ic_room,
+        R.drawable.ic_homework, R.drawable.ic_reading, R.drawable.ic_sleep};
     private br.com.timerinfantil.rewards.RoutineStore routine;
     private ProgressStore progress;
     private Pet.Mood petMood = Pet.Mood.READY;
@@ -246,8 +249,9 @@ public class MainActivity extends LocalizedActivity {
             getString(R.string.mission_done, count) : getString(R.string.mission_progress, count));
         ((ProgressBar)findViewById(R.id.missionProgress)).setProgress(Math.min(count, 3));
         final int suggested = next;
-        ((TextView)findViewById(R.id.textNextAdventure)).setText(next >= 0 ?
-            getString(labels[next]) : getString(R.string.all_done));
+        TextView adventure = findViewById(R.id.textNextAdventure);
+        adventure.setText(next >= 0 ? getString(labels[next]) : getString(R.string.all_done));
+        adventure.setCompoundDrawablesRelativeWithIntrinsicBounds(next >= 0 ? icons[next] : R.drawable.ic_star, 0, 0, 0);
         Button start = findViewById(R.id.buttonBrushTeeth);
         start.setText(next >= 0 ? R.string.action_start : R.string.action_free);
         start.setOnClickListener(v -> {
@@ -260,8 +264,9 @@ public class MainActivity extends LocalizedActivity {
         int[] thresholds = {1,5,10,15,25};
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < badgeLabels.length; i++) {
-            text.append(ProgressRules.badge(progress.stars(), thresholds[i]) ? "🏅 " : "○ ")
-                .append(getString(badgeLabels[i])).append(" — ").append(thresholds[i]).append(" ⭐\n\n");
+            text.append(ProgressRules.badge(progress.stars(), thresholds[i]) ? "✓ " : "○ ")
+                .append(getResources().getQuantityString(R.plurals.badge_goal, thresholds[i],
+                    getString(badgeLabels[i]), thresholds[i])).append("\n\n");
         }
         new AlertDialog.Builder(this).setTitle(R.string.album_title)
             .setMessage(text + getString(R.string.album_message))

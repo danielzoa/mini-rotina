@@ -7,6 +7,11 @@
         <item name="android:statusBarColor">@color/background_soft</item>
     </style>
 
+    <!-- Títulos. Em values-v26 a letra passa a ser a mesma do site (Fraunces). -->
+    <style name="StoryTitle">
+        <item name="android:fontFamily">serif</item>
+    </style>
+
     <style name="ActivityButton">
         <item name="android:background">@drawable/bg_action</item>
         <item name="android:layout_width">match_parent</item>
@@ -20,6 +25,7 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">22dp</item>
         <item name="android:paddingEnd">22dp</item>
+        <item name="android:drawablePadding">14dp</item>
     </style>
 
     <style name="PrimaryActionButton">

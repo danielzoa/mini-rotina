@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O Android só lê fontes do próprio app a partir da versão 8 (API 26). Antes disso valem as letras de values/styles.xml. -->
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/background_soft</item>
+        <item name="android:statusBarColor">@color/background_soft</item>
+    </style>
+
+    <!-- Fraunces, a letra dos títulos do site. Licença: showcase/fraunces-license.txt -->
+    <style name="StoryTitle">
+        <item name="android:fontFamily">@font/fraunces_bold</item>
+    </style>
+</resources>

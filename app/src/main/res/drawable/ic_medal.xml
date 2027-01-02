@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Medalha. Desenho próprio do Pet Hour, na paleta do app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+        <path android:pathData="M11,3.5 H20 L27,18 L19,22Z" android:fillColor="#FF946E"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M37,3.5 H28 L21,18 L29,22Z" android:fillColor="#8BD8C7"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M24,17 A13.5,13.5 0 1,1 23.99,17Z" android:fillColor="#FFCE63"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M24,23 L26.3,27.8 L31.6,28.5 L27.7,32.1 L28.7,37.3 L24,34.7 L19.3,37.3 L20.3,32.1 L16.4,28.5 L21.7,27.8Z" android:fillColor="#FFF8E9"
+            android:strokeColor="#173550" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

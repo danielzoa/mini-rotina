@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lápis. Desenho próprio do Pet Hour, na paleta do app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <group android:pivotX="24" android:pivotY="24" android:rotation="38">
+        <path android:pathData="M18,9 H30 V34 L24,45 L18,34Z" android:fillColor="#FFCE63"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M18,34 L24,45 L30,34 Q27,31.5 24,34 Q21,31.5 18,34Z" android:fillColor="#FFF8E9"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M22,41.2 L24,45 L26,41.2Z" android:fillColor="#173550"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M18,13 V7 Q18,3 24,3 Q30,3 30,7 V13Z" android:fillColor="#F5A8B8"
+            android:strokeColor="#173550" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M24,18 V29"
+            android:strokeColor="#173550" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

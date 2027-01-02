@@ -369,7 +369,7 @@ public class TimerActivity extends LocalizedActivity {
         pauseButton.setEnabled(false);
         pauseButton.setVisibility(View.GONE); // o fundo branco não mostra o estado desativado
         feedbackText.setText(isFreePlay ? getString(R.string.feedback_free_play) :
-                getString(R.string.feedback_done) + "\n+1 ⭐  +10 XP");
+                getString(R.string.feedback_done) + "\n" + getString(R.string.reward_line));
     }
 
     // Uma estrela por conclusao e suficiente para reforco positivo no MVP.
